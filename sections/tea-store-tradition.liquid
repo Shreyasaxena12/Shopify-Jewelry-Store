@@ -1,0 +1,1081 @@
+{% comment %}
+  ============================================================
+  Section: Tea Store — Quality & Tradition
+  File: sections/tea-store-tradition.liquid
+
+  Structure:
+    1. Full-width centered serif heading (gold)
+    2. Three-column dark-green panel:
+       COL 1 "Tradition"  — two body paragraphs + numbered steps list
+       COL 2 "The Ritual" — centred subhead + numbered icon rows
+       COL 3 "The Choice" — eyebrow + pill/tag cloud + product image
+
+  All content, colors, and layout fully schema-driven.
+  Zero external dependencies. Semantic HTML. No JS required.
+  ============================================================
+{% endcomment %}
+
+{%- liquid
+  assign sid = section.id
+  assign s   = section.settings
+
+  assign step_blocks  = section.blocks | where: 'type', 'step'
+  assign ritual_blocks = section.blocks | where: 'type', 'ritual_row'
+  assign tag_blocks   = section.blocks | where: 'type', 'choice_tag'
+-%}
+
+{% style %}
+/* ── Scoped CSS variables ──────────────────────────────────── */
+#shopify-section-{{ sid }} {
+  --tst-section-bg:       {{ s.section_bg }};
+  --tst-panel-bg:         {{ s.panel_bg }};
+  --tst-heading-gold:     {{ s.section_heading_color }};
+  --tst-col-title:        {{ s.column_title_color }};
+  --tst-body:             {{ s.body_color }};
+  --tst-step-num-bg:      {{ s.step_num_bg }};
+  --tst-step-num-color:   {{ s.step_num_color }};
+  --tst-step-border:      {{ s.step_border_color }};
+  --tst-step-text:        {{ s.step_text_color }};
+  --tst-ritual-title:     {{ s.ritual_title_color }};
+  --tst-ritual-text:      {{ s.ritual_text_color }};
+  --tst-ritual-icon:      {{ s.ritual_icon_color }};
+  --tst-eyebrow:          {{ s.choice_eyebrow_color }};
+  --tst-tag-bg:           {{ s.tag_bg }};
+  --tst-tag-color:        {{ s.tag_color }};
+  --tst-tag-hover-bg:     {{ s.tag_hover_bg }};
+  --tst-tag-radius:       {{ s.tag_border_radius }}px;
+  --tst-col-gap:          {{ s.column_gap }}px;
+  --tst-pt:               {{ s.padding_top }}px;
+  --tst-pb:               {{ s.padding_bottom }}px;
+  --tst-inner-pt:         {{ s.panel_padding_top }}px;
+  --tst-inner-pb:         {{ s.panel_padding_bottom }}px;
+  --tst-inner-px:         {{ s.panel_padding_x }}px;
+  --tst-img-radius:       {{ s.image_border_radius }}px;
+}
+
+/* ── Wrapper ───────────────────────────────────────────────── */
+.tst-wrapper {
+  background-color: var(--tst-section-bg);
+  padding-top: var(--tst-pt);
+  padding-bottom: var(--tst-pb);
+  font-family: inherit;
+}
+
+/* ── Container ─────────────────────────────────────────────── */
+.tst-container {
+  max-width: {{ s.container_width }}px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SECTION HEADING (centered, serif, gold)
+══════════════════════════════════════════════════════════════ */
+.tst-section-heading {
+  text-align: center;
+  font-size: clamp(20px, 3vw, {{ s.section_heading_size }}px);
+  font-weight: {{ s.section_heading_weight }};
+  font-style: italic;
+  color: var(--tst-heading-gold);
+  margin: 0 0 {{ s.heading_gap }}px;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DARK PANEL
+══════════════════════════════════════════════════════════════ */
+.tst-panel {
+  background-color: var(--tst-panel-bg);
+  border-radius: {{ s.panel_border_radius }}px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  overflow: hidden;
+}
+
+/* Column dividers via box-shadow on inner cols */
+.tst-col {
+  padding: var(--tst-inner-pt) var(--tst-inner-px) var(--tst-inner-pb);
+  box-sizing: border-box;
+}
+
+.tst-col + .tst-col {
+  border-left: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ── Column heading ─────────────────────────────────────────── */
+.tst-col__title {
+  font-size: {{ s.col_title_size }}px;
+  font-weight: 600;
+  color: var(--tst-col-title);
+  margin: 0 0 18px;
+  letter-spacing: 0.01em;
+}
+
+/* ── Body paragraphs ────────────────────────────────────────── */
+.tst-col__body {
+  font-size: {{ s.body_size }}px;
+  line-height: 1.7;
+  color: var(--tst-body);
+  margin: 0 0 14px;
+}
+
+.tst-col__body:last-child {
+  margin-bottom: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   COLUMN 1 — NUMBERED STEPS
+══════════════════════════════════════════════════════════════ */
+.tst-steps {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: {{ s.step_gap }}px;
+}
+
+.tst-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* Circle number */
+.tst-step__num {
+  flex-shrink: 0;
+  width: {{ s.step_num_size }}px;
+  height: {{ s.step_num_size }}px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tst-step-border);
+  background: var(--tst-step-num-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: {{ s.step_num_font_size }}px;
+  font-weight: 500;
+  color: var(--tst-step-num-color);
+  line-height: 1;
+  margin-top: 1px;
+}
+
+/* Step text */
+.tst-step__text {
+  font-size: {{ s.step_text_size }}px;
+  line-height: 1.6;
+  color: var(--tst-step-text);
+  margin: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   COLUMN 2 — RITUAL ROWS
+══════════════════════════════════════════════════════════════ */
+.tst-col--ritual {
+  display: flex;
+  flex-direction: column;
+}
+
+/* "The Perfect Cup" centred subtitle */
+.tst-ritual-subtitle {
+  font-size: {{ s.ritual_subtitle_size }}px;
+  font-weight: {{ s.ritual_subtitle_weight }};
+  color: var(--tst-ritual-title);
+  text-align: center;
+  line-height: 1.3;
+  margin: 0 0 28px;
+}
+
+/* Each ritual row: label left, icon right */
+.tst-ritual-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: {{ s.ritual_gap }}px;
+}
+
+.tst-ritual-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tst-ritual-row__label {
+  font-size: {{ s.ritual_text_size }}px;
+  color: var(--tst-ritual-text);
+  line-height: 1.4;
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+/* Icon wrapper */
+.tst-ritual-row__icon {
+  flex-shrink: 0;
+  width: {{ s.ritual_icon_size }}px;
+  height: {{ s.ritual_icon_size }}px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tst-ritual-row__icon img,
+.tst-ritual-row__icon svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  color: var(--tst-ritual-icon);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   COLUMN 3 — CHOICE TAGS + IMAGE
+══════════════════════════════════════════════════════════════ */
+.tst-col--choice {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Eyebrow above tags */
+.tst-choice-eyebrow {
+  font-size: {{ s.choice_eyebrow_size }}px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tst-eyebrow);
+  margin: 0 0 16px;
+  display: block;
+}
+
+/* Pill/tag cloud */
+.tst-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.tst-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  background-color: var(--tst-tag-bg);
+  color: var(--tst-tag-color);
+  border-radius: var(--tst-tag-radius);
+  font-size: {{ s.tag_font_size }}px;
+  line-height: 1.4;
+  font-weight: 400;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+  cursor: default;
+}
+
+/* Hover only if block has a link */
+a.tst-tag:hover {
+  background-color: var(--tst-tag-hover-bg);
+}
+
+/* Product image */
+.tst-choice-image {
+  margin-top: auto;
+  border-radius: var(--tst-img-radius);
+  overflow: hidden;
+  line-height: 0;
+}
+
+.tst-choice-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.tst-choice-image__placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: #2e5c3e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--tst-img-radius);
+}
+
+.tst-choice-image__placeholder svg {
+  width: 48px;
+  height: 48px;
+  opacity: 0.35;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE — Tablet (≤ 860px): stack to 1 column
+══════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 860px) {
+  .tst-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .tst-col + .tst-col {
+    border-left: none;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .tst-col {
+    padding: 36px 28px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE — Mobile (≤ 480px)
+══════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 480px) {
+  .tst-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .tst-col {
+    padding: 28px 16px;
+  }
+
+  .tst-tags {
+    gap: 6px;
+  }
+}
+{% endstyle %}
+
+{% assign has_content = false %}
+
+{% if s.section_heading != blank
+or s.col1_title != blank
+or s.col1_body_1 != blank
+or s.col1_body_2 != blank
+or s.col2_title != blank
+or s.ritual_subtitle != blank
+or s.col3_title != blank
+or s.choice_eyebrow != blank
+or s.choice_image != blank
+or section.settings.choice_tags != blank %}
+  {% assign has_content = true %}
+{% endif %}
+
+{% for block in section.blocks %}
+  {% if block.settings.step_text != blank
+  or block.settings.ritual_label != blank
+  or block.settings.tag_text != blank %}
+    {% assign has_content = true %}
+  {% endif %}
+{% endfor %}
+
+{% if has_content or request.design_mode %}
+<div class="tst-wrapper" id="tst-{{ sid }}">
+  <div class="tst-container">
+
+    {%- comment -%} ── Section heading ── {%- endcomment -%}
+    {%- if s.section_heading != blank -%}
+      <h2 class="tst-section-heading">{{ s.section_heading | escape }}</h2>
+    {%- endif -%}
+
+    <div class="tst-panel">
+
+      {%- comment -%}
+        ══════════════════════════════════════════════════════
+        COLUMN 1 — TRADITION (body text + numbered steps)
+        ══════════════════════════════════════════════════════
+      {%- endcomment -%}
+      <div class="tst-col tst-col--tradition">
+
+        {%- if s.col1_title != blank -%}
+          <h3 class="tst-col__title">{{ s.col1_title | escape }}</h3>
+        {%- endif -%}
+
+        {%- if s.col1_body_1 != blank -%}
+          <p class="tst-col__body">{{ s.col1_body_1 }}</p>
+        {%- endif -%}
+
+        {%- if s.col1_body_2 != blank -%}
+          <p class="tst-col__body">{{ s.col1_body_2 }}</p>
+        {%- endif -%}
+
+        {%- if step_blocks.size > 0 -%}
+          <ol class="tst-steps" aria-label="{{ s.col1_title | escape }} steps">
+            {%- for block in step_blocks -%}
+              {%- if block.settings.step_text != blank -%}
+                <li class="tst-step" {{ block.shopify_attributes }}>
+                  <span class="tst-step__num" aria-hidden="true">{{ forloop.index }}</span>
+                  <p class="tst-step__text">{{ block.settings.step_text | escape }}</p>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ol>
+        {%- endif -%}
+
+      </div>
+      {%- comment -%} /COL 1 {%- endcomment -%}
+
+      {%- comment -%}
+        ══════════════════════════════════════════════════════
+        COLUMN 2 — THE RITUAL (subtitle + icon rows)
+        ══════════════════════════════════════════════════════
+      {%- endcomment -%}
+      <div class="tst-col tst-col--ritual">
+
+        {%- if s.col2_title != blank -%}
+          <h3 class="tst-col__title">{{ s.col2_title | escape }}</h3>
+        {%- endif -%}
+
+        {%- if s.ritual_subtitle != blank -%}
+          <p class="tst-ritual-subtitle">{{ s.ritual_subtitle | newline_to_br }}</p>
+        {%- endif -%}
+
+        {%- if ritual_blocks.size > 0 -%}
+          <ul class="tst-ritual-list" aria-label="Brewing ritual steps">
+            {%- for block in ritual_blocks -%}
+              <li class="tst-ritual-row" {{ block.shopify_attributes }}>
+
+                {%- if block.settings.ritual_label != blank -%}
+                  <p class="tst-ritual-row__label">{{ block.settings.ritual_label | escape }}</p>
+                {%- endif -%}
+
+                <div class="tst-ritual-row__icon" aria-hidden="true">
+                  {%- if block.settings.ritual_icon != blank -%}
+                    <img
+                      src="{{ block.settings.ritual_icon | image_url: width: 80 }}"
+                      alt="{{ block.settings.ritual_icon.alt | default: block.settings.ritual_label | escape }}"
+                      width="{{ s.ritual_icon_size }}"
+                      height="{{ s.ritual_icon_size }}"
+                      loading="lazy"
+                    >
+                  {%- else -%}
+                    {%- comment -%} Fallback: generic kettle-like SVG {%- endcomment -%}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none"
+                         stroke="{{ s.ritual_icon_color }}" stroke-width="1.6"
+                         stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M8 18h24l-2 14H10L8 18z"/>
+                      <path d="M15 18V14a5 5 0 0 1 10 0v4"/>
+                      <path d="M32 22q5 0 5 4t-5 4"/>
+                      <line x1="6" y1="36" x2="34" y2="36"/>
+                    </svg>
+                  {%- endif -%}
+                </div>
+
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+      </div>
+      {%- comment -%} /COL 2 {%- endcomment -%}
+
+      {%- comment -%}
+        ══════════════════════════════════════════════════════
+        COLUMN 3 — THE CHOICE (eyebrow + pill tags + image)
+        ══════════════════════════════════════════════════════
+      {%- endcomment -%}
+      <div class="tst-col tst-col--choice">
+
+        {%- if s.col3_title != blank -%}
+          <h3 class="tst-col__title">{{ s.col3_title | escape }}</h3>
+        {%- endif -%}
+
+        {%- if s.choice_eyebrow != blank -%}
+          <span class="tst-choice-eyebrow">{{ s.choice_eyebrow | escape }}</span>
+        {%- endif -%}
+
+        {%- if section.settings.choice_tags != blank -%}
+          <div class="ph-choice" id="ph-choice-{{ section.id }}">
+            {{ section.settings.choice_tags }}
+          </div>
+        {%- endif -%}
+        
+
+        {%- if tag_blocks.size > 0 -%}
+          <div class="tst-tags">
+            {%- for block in tag_blocks -%}
+              {%- if block.settings.tag_text != blank -%}
+                {%- if block.settings.tag_link != blank -%}
+                  <a
+                    href="{{ block.settings.tag_link }}"
+                    class="tst-tag"
+                    {{ block.shopify_attributes }}
+                  >{{ block.settings.tag_text | escape }}</a>
+                {%- else -%}
+                  <span class="tst-tag" {{ block.shopify_attributes }}>
+                    {{- block.settings.tag_text | escape -}}
+                  </span>
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if s.choice_image != blank -%}
+          <div class="tst-choice-image">
+            <img
+              src="{{ s.choice_image | image_url: width: 600 }}"
+              srcset="
+                {{ s.choice_image | image_url: width: 300 }} 300w,
+                {{ s.choice_image | image_url: width: 480 }} 480w,
+                {{ s.choice_image | image_url: width: 600 }} 600w
+              "
+              sizes="(max-width: 860px) 90vw, 30vw"
+              alt="{{ s.choice_image.alt | default: s.col3_title | escape }}"
+              width="{{ s.choice_image.width }}"
+              height="{{ s.choice_image.height }}"
+              loading="lazy"
+            >
+          </div>
+        {%- else -%}
+          <div class="tst-choice-image__placeholder">
+            {{ 'image' | placeholder_svg_tag }}
+          </div>
+        {%- endif -%}
+
+      </div>
+      {%- comment -%} /COL 3 {%- endcomment -%}
+
+    </div><!-- /tst-panel -->
+
+  </div><!-- /tst-container -->
+</div><!-- /tst-wrapper -->
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Tea Store Tradition",
+  "tag": "section",
+  "class": "section-tea-store-tradition",
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "🌿 Section Heading"
+    },
+    {
+      "type": "text",
+      "id": "section_heading",
+      "label": "Section heading",
+      "default": "Tea Store in India \u2013 Quality and Tradition"
+    },
+    {
+      "type": "range",
+      "id": "section_heading_size",
+      "label": "Heading font size (px)",
+      "min": 20,
+      "max": 52,
+      "step": 1,
+      "default": 34
+    },
+    {
+      "type": "select",
+      "id": "section_heading_weight",
+      "label": "Heading font weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "color",
+      "id": "section_heading_color",
+      "label": "Heading color",
+      "default": "#c9a84c"
+    },
+    {
+      "type": "range",
+      "id": "heading_gap",
+      "label": "Gap below heading (px)",
+      "min": 12,
+      "max": 60,
+      "step": 4,
+      "default": 32
+    },
+
+    {
+      "type": "header",
+      "content": "🎨 Colors"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Outer section background",
+      "default": "#1a3d2b"
+    },
+    {
+      "type": "color",
+      "id": "panel_bg",
+      "label": "Panel background",
+      "default": "#1e4530"
+    },
+    {
+      "type": "color",
+      "id": "column_title_color",
+      "label": "Column title color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body / paragraph color",
+      "default": "#a8c4b0"
+    },
+
+    {
+      "type": "header",
+      "content": "📐 Layout & Spacing"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Container max width (px)",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap (px)",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "default": 0,
+      "info": "Columns are separated by a subtle border. Gap is decorative."
+    },
+    {
+      "type": "range",
+      "id": "panel_border_radius",
+      "label": "Panel border radius (px)",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_top",
+      "label": "Panel padding top (px)",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_bottom",
+      "label": "Panel padding bottom (px)",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "panel_padding_x",
+      "label": "Panel horizontal padding (px)",
+      "min": 16,
+      "max": 60,
+      "step": 4,
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Section outer padding top (px)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Section outer padding bottom (px)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+
+    {
+      "type": "header",
+      "content": "📝 Typography"
+    },
+    {
+      "type": "range",
+      "id": "col_title_size",
+      "label": "Column title font size (px)",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "default": 19
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body font size (px)",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "default": 13
+    },
+
+    {
+      "type": "header",
+      "content": "📋 Column 1 — Tradition"
+    },
+    {
+      "type": "text",
+      "id": "col1_title",
+      "label": "Column title",
+      "default": "Tradition"
+    },
+    {
+      "type": "richtext",
+      "id": "col1_body_1",
+      "label": "Body paragraph 1",
+      "default": "<p>Our sustained quality standard ensures we are committed to creating connectivity and have been to geographical sources of traditional olive-leaf tea.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "col1_body_2",
+      "label": "Body paragraph 2",
+      "default": "<p>Our traditions remain relevant through the maintenance of core traditional herbal tea, considered to become traditional herbal tea.</p>"
+    },
+
+    {
+      "type": "header",
+      "content": "🔢 Numbered Steps"
+    },
+    {
+      "type": "color",
+      "id": "step_num_bg",
+      "label": "Step number background",
+      "default": "transparent"
+    },
+    {
+      "type": "color",
+      "id": "step_num_color",
+      "label": "Step number color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "step_border_color",
+      "label": "Step circle border color",
+      "default": "#5a9e72"
+    },
+    {
+      "type": "color",
+      "id": "step_text_color",
+      "label": "Step text color",
+      "default": "#d0e8d8"
+    },
+    {
+      "type": "range",
+      "id": "step_num_size",
+      "label": "Step circle size (px)",
+      "min": 24,
+      "max": 44,
+      "step": 2,
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "step_num_font_size",
+      "label": "Step number font size (px)",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "step_text_size",
+      "label": "Step label font size (px)",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "step_gap",
+      "label": "Gap between steps (px)",
+      "min": 8,
+      "max": 28,
+      "step": 2,
+      "default": 16
+    },
+
+    {
+      "type": "header",
+      "content": "🍵 Column 2 — The Ritual"
+    },
+    {
+      "type": "text",
+      "id": "col2_title",
+      "label": "Column title",
+      "default": "The Ritual"
+    },
+    {
+      "type": "text",
+      "id": "ritual_subtitle",
+      "label": "Ritual subtitle (use Enter for line breaks)",
+      "default": "The Perfect Cup"
+    },
+    {
+      "type": "range",
+      "id": "ritual_subtitle_size",
+      "label": "Ritual subtitle font size (px)",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "ritual_subtitle_weight",
+      "label": "Ritual subtitle font weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "color",
+      "id": "ritual_title_color",
+      "label": "Ritual subtitle color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "ritual_text_color",
+      "label": "Ritual row label color",
+      "default": "#d0e8d8"
+    },
+    {
+      "type": "color",
+      "id": "ritual_icon_color",
+      "label": "Ritual icon stroke color",
+      "default": "#c9a84c"
+    },
+    {
+      "type": "range",
+      "id": "ritual_icon_size",
+      "label": "Ritual icon size (px)",
+      "min": 28,
+      "max": 56,
+      "step": 2,
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "ritual_text_size",
+      "label": "Ritual label font size (px)",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "ritual_gap",
+      "label": "Gap between ritual rows (px)",
+      "min": 8,
+      "max": 28,
+      "step": 2,
+      "default": 16
+    },
+
+    {
+      "type": "header",
+      "content": "🏷️ Column 3 — The Choice"
+    },
+    {
+      "type": "text",
+      "id": "col3_title",
+      "label": "Column title",
+      "default": "The Choice"
+    },
+    {
+      "type": "text",
+      "id": "choice_eyebrow",
+      "label": "Eyebrow label above tags",
+      "default": "Why Choose Mint Tea?"
+    },
+    {
+      "type": "richtext",
+      "id": "choice_tags",
+      "label": "Choice Tags",
+      "default": "<ul>Choice Tags</ul>"
+    },
+    {
+      "type": "color",
+      "id": "choice_eyebrow_color",
+      "label": "Eyebrow color",
+      "default": "#c9a84c"
+    },
+    {
+      "type": "range",
+      "id": "choice_eyebrow_size",
+      "label": "Eyebrow font size (px)",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "default": 12
+    },
+
+    {
+      "type": "header",
+      "content": "💊 Pill Tags"
+    },
+    {
+      "type": "color",
+      "id": "tag_bg",
+      "label": "Tag background",
+      "default": "#2e6b47"
+    },
+    {
+      "type": "color",
+      "id": "tag_color",
+      "label": "Tag text color",
+      "default": "#d0e8d8"
+    },
+    {
+      "type": "color",
+      "id": "tag_hover_bg",
+      "label": "Tag hover background (linked tags only)",
+      "default": "#3d8a5e"
+    },
+    {
+      "type": "range",
+      "id": "tag_border_radius",
+      "label": "Tag border radius (px)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "tag_font_size",
+      "label": "Tag font size (px)",
+      "min": 11,
+      "max": 16,
+      "step": 1,
+      "default": 13
+    },
+
+    {
+      "type": "header",
+      "content": "🖼️ Choice Product Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "choice_image",
+      "label": "Product / tea image"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius (px)",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "default": 8
+    }
+
+  ],
+
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Tradition Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "step_text",
+          "label": "Step label",
+          "default": "Boil fresh water"
+        }
+      ]
+    },
+    {
+      "type": "ritual_row",
+      "name": "Ritual Row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "ritual_label",
+          "label": "Ritual step label",
+          "default": "Measure leaf tea"
+        },
+        {
+          "type": "image_picker",
+          "id": "ritual_icon",
+          "label": "Icon image (SVG or transparent PNG)"
+        }
+      ]
+    },
+    {
+      "type": "choice_tag",
+      "name": "Choice Tag",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tag_text",
+          "label": "Tag label",
+          "default": "Mint Tea"
+        },
+        {
+          "type": "url",
+          "id": "tag_link",
+          "label": "Optional tag link (makes tag clickable)"
+        }
+      ]
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "Tea Store Tradition",
+      "blocks": [
+        { "type": "step",  "settings": { "step_text": "Boil fresh water" } },
+        { "type": "step",  "settings": { "step_text": "Measure leaf tea" } },
+        { "type": "step",  "settings": { "step_text": "Prepare leaf tea" } },
+        { "type": "step",  "settings": { "step_text": "Boil and apportion" } },
+        { "type": "step",  "settings": { "step_text": "Each paper use single leaf tea" } },
+        { "type": "step",  "settings": { "step_text": "Open your teacup" } },
+        { "type": "ritual_row", "settings": { "ritual_label": "Boil fresh water" } },
+        { "type": "ritual_row", "settings": { "ritual_label": "Measure leaf tea" } },
+        { "type": "ritual_row", "settings": { "ritual_label": "Prepare leaf tea" } },
+        { "type": "ritual_row", "settings": { "ritual_label": "Boil and apportion" } },
+        { "type": "ritual_row", "settings": { "ritual_label": "Use single leaf tea" } },
+        { "type": "ritual_row", "settings": { "ritual_label": "Open your teacup" } },
+        { "type": "choice_tag", "settings": { "tag_text": "Mint Tea" } },
+        { "type": "choice_tag", "settings": { "tag_text": "Peppermint Tea" } },
+        { "type": "choice_tag", "settings": { "tag_text": "Mint Leaves Tea" } },
+        { "type": "choice_tag", "settings": { "tag_text": "Olive Leaf Tea" } },
+        { "type": "choice_tag", "settings": { "tag_text": "Olive Leafs" } },
+        { "type": "choice_tag", "settings": { "tag_text": "Leaf Tea" } },
+        { "type": "choice_tag", "settings": { "tag_text": "Tea from Leaves" } },
+        { "type": "choice_tag", "settings": { "tag_text": "Tea Produced in India" } },
+        { "type": "choice_tag", "settings": { "tag_text": "Tea and Antioxidants" } },
+        { "type": "choice_tag", "settings": { "tag_text": "Trusted Tea Store" } }
+      ]
+    }
+  ],
+
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

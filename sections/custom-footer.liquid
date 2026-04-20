@@ -1,0 +1,241 @@
+{% assign sid = section.id %}
+
+<style>
+#footer-{{ sid }} {
+  background: {{ section.settings.bg_color }};
+  padding: 70px 20px 30px;
+  color: {{ section.settings.text_color }};
+}
+
+#footer-{{ sid }} .container {
+  max-width: 1300px;
+  margin: auto;
+}
+
+.footer-grid {
+  gap: 40px;
+    display: flex;
+}
+
+.footer-logo img {
+  width: 300px;
+  margin-bottom: 16px;
+  max-width:100%;
+}
+
+.footer-col h4 {
+    font-size: 18px;
+    margin-bottom: 6px;
+    color: {{ section.settings.heading_color }};
+    font-weight: 600;
+}
+.footer-col h4:nth-child(3) {
+    margin-top: 30px;
+}
+.footer-col a,
+.footer-col p {
+  display: block;
+  font-size: 16px;
+  color: {{ section.settings.text_color }};
+  text-decoration: none;
+  margin-bottom: 5px;
+}
+
+.footer-col a:hover {
+  opacity: 0.7;
+}
+
+.footer-bottom {
+  margin-top: 50px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 18px;
+}
+
+.footer-payments img {
+  height: 26px;
+  margin-left: 10px;
+}
+
+.footer-col:nth-child(2), .footer-col:nth-child(3), .footer-col:nth-child(4) {
+    width: 250px;
+}
+.footer-col.footer-logo {
+    width: 520px;
+    padding-top: 6px;
+}
+.footer-payments .footer-amazon img {
+    max-height: 24px;
+    border-radius: 3px;
+}
+.footer-payments .footer-flipkart img {
+    max-height: 24px;
+    border-radius: 3px;
+}
+@media (max-width: 900px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+  }
+
+  .footer-payments img {
+    margin: 6px;
+  }
+}
+</style>
+
+<footer id="footer-{{ sid }}"  class="custom-footer {{ section.settings.custom_class }}">
+  <div class="container">
+
+    <div class="footer-grid">
+
+      <!-- LOGO -->
+      <div class="footer-col footer-logo">
+        {% if section.settings.logo %}
+          <img src="{{ section.settings.logo | image_url: width: 300 }}">
+        {% endif %}
+        <p>{{ section.settings.tagline }}</p>
+      </div>
+
+      <!-- COLUMN 1 -->
+      <div class="footer-col">
+        <h4>{{ section.settings.col1_title }}</h4>
+        {% for link in linklists[section.settings.col1_menu].links %}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {% endfor %}
+      </div>
+
+      <!-- COLUMN 2 -->
+      <div class="footer-col">
+        <h4>{{ section.settings.col2_title }}</h4>
+        {% for link in linklists[section.settings.col2_menu].links %}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {% endfor %}
+      </div>
+
+      <!-- COLUMN 3 -->
+      <div class="footer-col">
+        <h4>{{ section.settings.col3_title }}</h4>
+        {% for link in linklists[section.settings.col3_menu].links %}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {% endfor %}
+      </div>
+
+      <!-- CONTACT -->
+      <div class="footer-col">
+        <h4>Address:</h4>
+        <p>{{ section.settings.address }}</p>
+
+        <h4>Email us:</h4>
+        <p>{{ section.settings.email }}</p>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM -->
+    <div class="footer-bottom">
+      <div>© {{ "now" | date: "%Y" }} {{ section.settings.copyright }}</div>
+
+      <div class="footer-payments">
+        {% if section.settings.amazon_link != blank %}
+          <a href="{{ section.settings.amazon_link }}" class="footer-amazon" target="_blank" rel="noopener">
+            
+            {% if section.settings.amazon_logo != blank %}
+              <img
+                src="{{ section.settings.amazon_logo | image_url: width: 200 }}"
+                alt="Amazon Store"
+                loading="lazy"
+              >
+            {% else %}
+              Amazon
+            {% endif %}
+
+          </a>
+        {% endif %}
+        {% if section.settings.flipkart_link != blank %}
+          <a href="{{ section.settings.flipkart_link }}" class="footer-flipkart" target="_blank" rel="noopener">
+
+            {% if section.settings.flipkart_logo != blank %}
+              <img
+                src="{{ section.settings.flipkart_logo | image_url: width: 200 }}"
+                alt="Flipkart Store"
+                loading="lazy"
+              >
+            {% else %}
+              Flipkart
+            {% endif %}
+
+          </a>
+        {% endif %}
+        {% if section.settings.payments %}
+          <img src="{{ section.settings.payments | image_url: width: 300 }}">
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Custom Footer",
+  "settings": [
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#132a19" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#e6efe9" },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#ffffff" },
+
+    { "type": "image_picker", "id": "logo", "label": "Footer logo" },
+    { "type": "textarea", "id": "tagline", "label": "Tagline", "default": "THE OLIVE TEA" },
+
+    { "type": "text", "id": "col1_title", "label": "Column 1 title", "default": "Company" },
+    { "type": "link_list", "id": "col1_menu", "label": "Column 1 menu" },
+
+    { "type": "text", "id": "col2_title", "label": "Column 2 title", "default": "Support" },
+    { "type": "link_list", "id": "col2_menu", "label": "Column 2 menu" },
+
+    { "type": "text", "id": "col3_title", "label": "Column 3 title", "default": "Column 3" },
+    { "type": "link_list", "id": "col3_menu", "label": "Column 3 menu" },
+
+    { "type": "textarea", "id": "address", "label": "Address", "default": "Kanna road 110.32 of Malorum, USA\nCicero 45 BC" },
+    { "type": "text", "id": "email", "label": "Email", "default": "info@placeholder@gmail.com" },
+
+    { "type": "image_picker", "id": "payments", "label": "Payment icons image" },
+    { "type": "text", "id": "copyright", "label": "Copyright text", "default": "Olitia" },
+
+    { "type": "text", "id": "custom_class", "label": "Custom CSS class" },
+
+    {
+"type": "image_picker",
+"id": "amazon_logo",
+"label": "Amazon Logo"
+},
+{
+"type": "url",
+"id": "amazon_link",
+"label": "Amazon Store Link"
+},
+{
+"type": "image_picker",
+"id": "flipkart_logo",
+"label": "Flipkart Logo"
+},
+{
+"type": "url",
+"id": "flipkart_link",
+"label": "Flipkart Store Link"
+}
+  ],
+  "presets": [
+    { "name": "Custom Footer" }
+  ]
+}
+{% endschema %}

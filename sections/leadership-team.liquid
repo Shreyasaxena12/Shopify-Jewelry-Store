@@ -1,0 +1,240 @@
+{% liquid
+  assign sid = section.id
+%}
+
+<section id="leadership-{{ sid }}" class="leadership-section {{ section.settings.custom_class }}">
+
+  {% if section.settings.bg_image != blank %}
+    <style>
+      #leadership-{{ sid }}{
+        background-image:url({{ section.settings.bg_image | image_url: width: 2000 }});
+        background-size:cover;
+        background-position:center;
+        background-repeat:no-repeat;
+      }
+    </style>
+  {% endif %}
+
+  <div class="container">
+
+    {% if section.settings.heading != blank %}
+      <div class="lt-heading">
+        {{ section.settings.heading }}
+      </div>
+    {% endif %}
+
+    <div class="lt-grid columns-{{ section.settings.columns }}">
+
+      {% for block in section.blocks %}
+        <div class="lt-card block-{{ block.id }}" {{ block.shopify_attributes }}>
+
+          {% if block.settings.image != blank %}
+            <div class="lt-image">
+              <img src="{{ block.settings.image | image_url: width: 600 }}" alt="">
+            </div>
+          {% endif %}
+
+          {% if block.settings.name != blank %}
+            <div class="lt-name">
+              {{ block.settings.name }}
+            </div>
+          {% endif %}
+
+          {% if block.settings.designation != blank %}
+            <div class="lt-role">
+              {{ block.settings.designation }}
+            </div>
+          {% endif %}
+
+          {% if block.settings.description != blank %}
+            <div class="lt-desc">
+              {{ block.settings.description }}
+            </div>
+          {% endif %}
+
+          {% if block.settings.quote != blank %}
+            <div class="lt-quote">
+              {{ block.settings.quote }}
+            </div>
+          {% endif %}
+
+        </div>
+      {% endfor %}
+
+    </div>
+  </div>
+</section>
+
+<style>
+
+#leadership-{{ sid }}{
+  padding:{{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+  background-color:{{ section.settings.bg_color }};
+}
+
+/* Heading */
+#leadership-{{ sid }} .lt-heading{
+  text-align:center;
+  font-size:{{ section.settings.heading_size }}px;
+  font-weight:{{ section.settings.heading_weight }};
+  color:{{ section.settings.heading_color }};
+  margin-bottom:15px;
+}
+
+/* Grid */
+#leadership-{{ sid }} .lt-grid{
+  display:grid;
+  gap:40px;
+}
+
+#leadership-{{ sid }} .columns-3{
+  grid-template-columns:repeat(3,1fr);
+}
+
+#leadership-{{ sid }} .columns-4{
+  grid-template-columns:repeat(4,1fr);
+}
+
+/* Card */
+#leadership-{{ sid }} .lt-card{
+  background:{{ section.settings.card_bg }};
+  padding:45px 45px 45px 30px;
+  text-align:center;
+  border-radius:{{ section.settings.card_radius }}px;
+  box-shadow:0 10px 30px rgba(0,0,0,{{ section.settings.card_shadow | divided_by:100.0 }});
+}
+
+/* Image */
+#leadership-{{ sid }} .lt-image img{
+    width: 190px;
+    height: 220px;
+  object-fit:cover;
+  border-radius:50%;
+  margin-bottom:17px;
+}
+
+/* Block Typography */
+
+{% for block in section.blocks %}
+
+#leadership-{{ sid }} .block-{{ block.id }} .lt-name{
+  font-size:{{ block.settings.name_size }}px;
+  font-weight:{{ block.settings.name_weight }};
+  color:{{ block.settings.name_color }};
+  margin-bottom:0px;
+    font-family: EB Garamond, serif;
+    font-style: italic;
+}
+
+#leadership-{{ sid }} .block-{{ block.id }} .lt-role{
+  font-size:{{ block.settings.role_size }}px;
+  font-weight:{{ block.settings.role_weight }};
+  color:{{ block.settings.role_color }};
+  margin-bottom:30px;
+}
+
+#leadership-{{ sid }} .block-{{ block.id }} .lt-desc{
+  font-size:{{ block.settings.desc_size }}px;
+  font-weight:{{ block.settings.desc_weight }};
+  color:{{ block.settings.desc_color }};
+  line-height:{{ block.settings.desc_line }}px;
+    margin-bottom: 28px;
+  text-align: left;
+}
+
+#leadership-{{ sid }} .block-{{ block.id }} .lt-quote{
+  font-size:{{ block.settings.quote_size }}px;
+  font-weight:{{ block.settings.quote_weight }};
+  color:{{ block.settings.quote_color }};
+  font-style:italic;
+  text-align: left;
+}
+
+{% endfor %}
+
+@media(max-width:992px){
+  #leadership-{{ sid }} .lt-grid{
+    grid-template-columns:repeat(2,1fr) !important;
+  }
+}
+
+@media(max-width:600px){
+  #leadership-{{ sid }} .lt-grid{
+    grid-template-columns:1fr !important;
+  }
+}
+
+</style>
+
+{% schema %}
+{
+  "name": "Leadership Team",
+  "settings": [
+
+    { "type": "text", "id": "custom_class", "label": "Custom Class" },
+
+    { "type": "color", "id": "bg_color", "default": "#f8f5ef", "label": "Background Color" },
+    { "type": "image_picker", "id": "bg_image", "label": "Background Image" },
+
+    { "type": "range", "id": "padding_top", "min": 0, "max": 200, "step": 10, "default": 80, "label": "Padding Top" },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 200, "step": 10, "default": 80, "label": "Padding Bottom" },
+
+    { "type": "richtext", "id": "heading", "label": "Section Heading" },
+    { "type": "range", "id": "heading_size", "min": 18, "max": 60, "step": 2, "default": 32, "label": "Heading Size" },
+    { "type": "color", "id": "heading_color", "default": "#2c2c2c", "label": "Heading Color" },
+    { "type": "range", "id": "heading_weight", "min": 300, "max": 900, "step": 100, "default": 600, "label": "Heading Weight" },
+
+    { "type": "select", "id": "columns", "label": "Columns",
+      "options": [
+        { "value": "3", "label": "3 Columns" },
+        { "value": "4", "label": "4 Columns" }
+      ],
+      "default": "3"
+    },
+
+    { "type": "color", "id": "card_bg", "default": "#ffffff", "label": "Card Background" },
+    { "type": "range", "id": "card_radius", "min": 0, "max": 40, "step": 2, "default": 8, "label": "Card Border Radius" },
+    { "type": "range", "id": "card_shadow", "min": 0, "max": 50, "step": 5, "default": 15, "label": "Card Shadow Intensity" }
+
+  ],
+
+  "blocks": [
+    {
+      "type": "member",
+      "name": "Team Member",
+      "settings": [
+
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "text", "id": "name", "label": "Name" },
+        { "type": "text", "id": "designation", "label": "Designation" },
+        { "type": "textarea", "id": "description", "label": "Description" },
+        { "type": "text", "id": "quote", "label": "Quote Line" },
+
+        { "type": "range", "id": "name_size", "min": 14, "max": 40, "step": 2, "default": 20, "label": "Name Size" },
+        { "type": "color", "id": "name_color", "default": "#000000", "label": "Name Color" },
+        { "type": "range", "id": "name_weight", "min": 300, "max": 900, "step": 100, "default": 600, "label": "Name Weight" },
+
+        { "type": "range", "id": "role_size", "min": 12, "max": 30, "step": 2, "default": 16, "label": "Role Size" },
+        { "type": "color", "id": "role_color", "default": "#777777", "label": "Role Color" },
+        { "type": "range", "id": "role_weight", "min": 300, "max": 900, "step": 100, "default": 400, "label": "Role Weight" },
+
+        { "type": "range", "id": "desc_size", "min": 12, "max": 24, "step": 1, "default": 14, "label": "Description Size" },
+        { "type": "color", "id": "desc_color", "default": "#444444", "label": "Description Color" },
+        { "type": "range", "id": "desc_weight", "min": 300, "max": 900, "step": 100, "default": 400, "label": "Description Weight" },
+        { "type": "range", "id": "desc_line", "min": 18, "max": 40, "step": 2, "default": 22, "label": "Description Line Height" },
+
+        { "type": "range", "id": "quote_size", "min": 12, "max": 24, "step": 1, "default": 14, "label": "Quote Size" },
+        { "type": "color", "id": "quote_color", "default": "#999999", "label": "Quote Color" },
+        { "type": "range", "id": "quote_weight", "min": 300, "max": 900, "step": 100, "default": 400, "label": "Quote Weight" }
+
+      ]
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "Leadership Team"
+    }
+  ]
+}
+{% endschema %}

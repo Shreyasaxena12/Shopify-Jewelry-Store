@@ -1,0 +1,1555 @@
+{% doc %}
+  @prompt
+    Create a custom Shopify OS 2.0 section named “Natural Flavors Showcase Section”.
+    
+    SECTION LAYOUT
+    
+    Full-width section with customizable background color or subtle pattern
+    
+    Centered container with adjustable max-width
+    
+    Adjustable top & bottom padding via theme editor
+    
+    SECTION CONTENT
+    
+    Main heading (center aligned)
+    
+    Description text below heading
+    
+    Optional bottom button with:
+    
+    Show / Hide toggle
+    
+    Button text
+    
+    Button link
+    
+    Arrow icon toggle
+    
+    TYPOGRAPHY CONTROLS (Theme Editor)
+    
+    Provide individual controls for:
+    
+    Heading font size, color, letter spacing
+    
+    Description font size, color, line height
+    
+    Card heading font size & color
+    
+    Card description font size & color
+    
+    Button font size & color
+    
+    ITEMS / CARDS (Repeatable Blocks)
+    
+    Each card block should include:
+    
+    Background color or background image
+    
+    Product image (centered)
+    
+    Heading overlapping at the top of card
+    
+    Description overlapping just below heading
+    
+    HOVER EFFECTS (IMPORTANT)
+    
+    On card hover:
+    
+    Show button overlapping at bottom of card
+    
+    Button includes:
+    
+    Text
+    
+    URL
+    
+    Optional arrow icon
+    
+    Smooth transition animation (fade + slide up)
+    
+    CARD STYLING
+    
+    Equal height cards
+    
+    Spacing controls between cards
+    
+    Rounded corners option
+    
+    Box shadow toggle
+    
+    Background color per card
+    
+    RESPONSIVE BEHAVIOR
+    
+    Desktop: 4 cards in one row
+    
+    Tablet: 2 cards per row
+    
+    Mobile: 1 card per row
+    
+    Overlapping text adapts properly on mobile
+    
+    TECHNICAL REQUIREMENTS
+    
+    Use clean Shopify Liquid section format
+    
+    Use schema settings for every text, color, spacing, toggle
+    
+    Section must be draggable and reusable on any page
+    
+    Optimized CSS inside the section file
+    
+    Generate clean, production-ready code only., I want main background option also, is it possible to button link whole card? and I want to add spacing options between all text for ex. heading and section , I want in item section add text position option life top and center on both heading and descriton header button add under item card and i want add css option field on whole main section layout, i mean i need add option class input not custom css filed, make sure add mobile, tablet option for ex, font size and spacing setting
+{% enddoc %}
+{% liquid
+  assign block_id = block.id | replace: '_', '' | downcase
+%}
+
+{% style %}
+  .natural-flavors-showcase-{{ block_id }} {
+    display: block;
+    width: 100%;
+    position: relative;
+    padding-top: {{ block.settings.padding_top }}px;
+    padding-bottom: {{ block.settings.padding_bottom }}px;
+  }
+
+  {% if block.settings.section_custom_class != blank %}
+    .{{ block.settings.section_custom_class }} {
+    }
+  {% endif %}
+
+  .natural-flavors-bg-wrapper-{{ block_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .natural-flavors-bg-image-{{ block_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .natural-flavors-bg-color-{{ block_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: {{ block.settings.section_bg_color }};
+  }
+
+  .natural-flavors-container-{{ block_id }} {
+    position: relative;
+    z-index: 1;
+    max-width: {{ block.settings.container_max_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .natural-flavors-header-{{ block_id }} {
+    text-align: center;
+    margin-bottom: {{ block.settings.header_bottom_spacing }}px;
+  }
+
+  .natural-flavors-heading-{{ block_id }} {
+    font-size: {{ block.settings.heading_font_size }}px;
+    color: {{ block.settings.heading_color }};
+    letter-spacing: {{ block.settings.heading_letter_spacing }}em;
+    margin: 0 0 {{ block.settings.heading_bottom_spacing }}px;
+    font-weight: 600;
+  }
+
+  .natural-flavors-description-{{ block_id }} {
+    font-size: {{ block.settings.description_font_size }}px;
+    color: {{ block.settings.description_color }};
+    line-height: {{ block.settings.description_line_height }};
+    margin: 0 0 {{ block.settings.description_bottom_spacing }}px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .natural-flavors-grid-{{ block_id }} {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: {{ block.settings.card_spacing }}px;
+    margin-bottom: {{ block.settings.grid_bottom_spacing }}px;
+  }
+
+  .natural-flavors-header-button-wrapper-{{ block_id }} {
+    text-align: center;
+  }
+
+  .natural-flavors-header-button-{{ block_id }} {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 32px;
+    background-color: {{ block.settings.header_button_bg_color }};
+    color: {{ block.settings.header_button_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: {{ block.settings.button_font_size }}px;
+    transition: all 0.3s ease;
+  }
+
+  .natural-flavors-header-button-{{ block_id }}:hover {
+    background-color: {{ block.settings.header_button_hover_bg_color }};
+    transform: translateY(-2px);
+  }
+
+  .natural-flavors-header-button-arrow-{{ block_id }} {
+    width: 16px;
+    height: 16px;
+  }
+
+  .natural-flavors-card-link-{{ block_id }} {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  .natural-flavors-card-{{ block_id }} {
+    position: relative;
+    border-radius: {{ block.settings.card_border_radius }}px;
+    overflow: hidden;
+    {% if block.settings.enable_box_shadow %}
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    {% endif %}
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .natural-flavors-card-link-{{ block_id }}:hover .natural-flavors-card-{{ block_id }} {
+    transform: translateY(-5px);
+    {% if block.settings.enable_box_shadow %}
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    {% endif %}
+  }
+
+  .natural-flavors-card-inner-{{ block_id }} {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    {% if block.settings.card_text_position == 'top' %}
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 40px;
+    {% else %}
+      align-items: center;
+      justify-content: center;
+    {% endif %}
+    padding: 30px 20px;
+  }
+
+  .natural-flavors-card-bg-{{ block_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  .natural-flavors-card-bg-color-{{ block_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .natural-flavors-card-content-{{ block_id }} {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    width: 100%;
+  }
+
+  .natural-flavors-card-image-{{ block_id }} {
+    width: 100%;
+    max-width: 200px;
+    height: auto;
+    margin: 0 auto {{ block.settings.card_image_bottom_spacing }}px;
+    display: block;
+  }
+
+  .natural-flavors-card-heading-{{ block_id }} {
+    font-size: {{ block.settings.card_heading_font_size }}px;
+    color: {{ block.settings.card_heading_color }};
+    margin: 0 0 {{ block.settings.card_heading_bottom_spacing }}px;
+    font-weight: 600;
+  }
+
+  .natural-flavors-card-description-{{ block_id }} {
+    font-size: {{ block.settings.card_description_font_size }}px;
+    color: {{ block.settings.card_description_color }};
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .natural-flavors-card-hover-button-{{ block_id }} {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0;
+    visibility: hidden;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    background-color: {{ block.settings.card_button_bg_color }};
+    color: {{ block.settings.card_button_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: {{ block.settings.button_font_size }}px;
+    transition: all 0.4s ease;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .natural-flavors-card-link-{{ block_id }}:hover .natural-flavors-card-hover-button-{{ block_id }} {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .natural-flavors-card-button-arrow-{{ block_id }} {
+    width: 14px;
+    height: 14px;
+  }
+
+  {{ block.settings.custom_css }}
+
+  @media screen and (max-width: 1024px) {
+    .natural-flavors-showcase-{{ block_id }} {
+      padding-top: {{ block.settings.padding_top_tablet }}px;
+      padding-bottom: {{ block.settings.padding_bottom_tablet }}px;
+    }
+
+    .natural-flavors-grid-{{ block_id }} {
+      grid-template-columns: repeat(2, 1fr);
+      gap: {{ block.settings.card_spacing_tablet }}px;
+      margin-bottom: {{ block.settings.grid_bottom_spacing_tablet }}px;
+    }
+
+    .natural-flavors-header-{{ block_id }} {
+      margin-bottom: {{ block.settings.header_bottom_spacing_tablet }}px;
+    }
+
+    .natural-flavors-heading-{{ block_id }} {
+      font-size: {{ block.settings.heading_font_size_tablet }}px;
+      margin-bottom: {{ block.settings.heading_bottom_spacing_tablet }}px;
+    }
+
+    .natural-flavors-description-{{ block_id }} {
+      font-size: {{ block.settings.description_font_size_tablet }}px;
+      margin-bottom: {{ block.settings.description_bottom_spacing_tablet }}px;
+    }
+
+    .natural-flavors-card-heading-{{ block_id }} {
+      font-size: {{ block.settings.card_heading_font_size_tablet }}px;
+      margin-bottom: {{ block.settings.card_heading_bottom_spacing_tablet }}px;
+    }
+
+    .natural-flavors-card-description-{{ block_id }} {
+      font-size: {{ block.settings.card_description_font_size_tablet }}px;
+    }
+
+    .natural-flavors-card-image-{{ block_id }} {
+      margin-bottom: {{ block.settings.card_image_bottom_spacing_tablet }}px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .natural-flavors-showcase-{{ block_id }} {
+      padding-top: {{ block.settings.padding_top_mobile }}px;
+      padding-bottom: {{ block.settings.padding_bottom_mobile }}px;
+    }
+
+    .natural-flavors-grid-{{ block_id }} {
+      grid-template-columns: 1fr;
+      gap: {{ block.settings.card_spacing_mobile }}px;
+      margin-bottom: {{ block.settings.grid_bottom_spacing_mobile }}px;
+    }
+
+    .natural-flavors-header-{{ block_id }} {
+      margin-bottom: {{ block.settings.header_bottom_spacing_mobile }}px;
+    }
+
+    .natural-flavors-heading-{{ block_id }} {
+      font-size: {{ block.settings.heading_font_size_mobile }}px;
+      margin-bottom: {{ block.settings.heading_bottom_spacing_mobile }}px;
+    }
+
+    .natural-flavors-description-{{ block_id }} {
+      font-size: {{ block.settings.description_font_size_mobile }}px;
+      margin-bottom: {{ block.settings.description_bottom_spacing_mobile }}px;
+    }
+
+    .natural-flavors-card-inner-{{ block_id }} {
+      min-height: 350px;
+    }
+
+    .natural-flavors-card-heading-{{ block_id }} {
+      font-size: {{ block.settings.card_heading_font_size_mobile }}px;
+      margin-bottom: {{ block.settings.card_heading_bottom_spacing_mobile }}px;
+    }
+
+    .natural-flavors-card-description-{{ block_id }} {
+      font-size: {{ block.settings.card_description_font_size_mobile }}px;
+    }
+
+    .natural-flavors-card-image-{{ block_id }} {
+      margin-bottom: {{ block.settings.card_image_bottom_spacing_mobile }}px;
+    }
+
+  }
+{% endstyle %}
+
+<natural-flavors-showcase-{{ block_id }}
+  class="natural-flavors-showcase-{{ block_id }} {% if block.settings.section_custom_class != blank %}{{ block.settings.section_custom_class }}{% endif %}"
+  {{ block.shopify_attributes }}
+>
+  <div class="natural-flavors-bg-wrapper-{{ block_id }}">
+    {% if block.settings.section_bg_image != blank %}
+      <img
+        src="{{ block.settings.section_bg_image | image_url: width: 2000 }}"
+        alt="{{ block.settings.section_bg_image.alt | escape }}"
+        class="natural-flavors-bg-image-{{ block_id }}"
+        loading="lazy"
+        width="{{ block.settings.section_bg_image.width }}"
+        height="{{ block.settings.section_bg_image.height }}"
+      >
+    {% else %}
+      <div class="natural-flavors-bg-color-{{ block_id }}"></div>
+    {% endif %}
+  </div>
+
+  <div class="natural-flavors-container-{{ block_id }}">
+    {% if block.settings.main_heading != blank or block.settings.main_description != blank %}
+      <div class="natural-flavors-header-{{ block_id }}">
+        {% if block.settings.main_heading != blank %}
+          <h2 class="natural-flavors-heading-{{ block_id }}">
+            {{ block.settings.main_heading }}
+          </h2>
+        {% endif %}
+
+        {% if block.settings.main_description != blank %}
+          <div class="natural-flavors-description-{{ block_id }}">
+            {{ block.settings.main_description }}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="natural-flavors-grid-{{ block_id }}">
+      {% for i in (1..4) %}
+        {% liquid
+          assign card_bg_image_key = 'card_' | append: i | append: '_bg_image'
+          assign card_bg_color_key = 'card_' | append: i | append: '_bg_color'
+          assign card_image_key = 'card_' | append: i | append: '_image'
+          assign card_heading_key = 'card_' | append: i | append: '_heading'
+          assign card_description_key = 'card_' | append: i | append: '_description'
+          assign card_button_text_key = 'card_' | append: i | append: '_button_text'
+          assign card_button_link_key = 'card_' | append: i | append: '_button_link'
+
+          assign card_bg_image = block.settings[card_bg_image_key]
+          assign card_bg_color = block.settings[card_bg_color_key]
+          assign card_image = block.settings[card_image_key]
+          assign card_heading = block.settings[card_heading_key]
+          assign card_description = block.settings[card_description_key]
+          assign card_button_text = block.settings[card_button_text_key]
+          assign card_button_link = block.settings[card_button_link_key]
+        %}
+
+        {% if card_button_link != blank %}
+          <a href="{{ card_button_link }}" class="natural-flavors-card-link-{{ block_id }}">
+        {% else %}
+          <div class="natural-flavors-card-link-{{ block_id }}">
+        {% endif %}
+          <div class="natural-flavors-card-{{ block_id }}">
+            <div class="natural-flavors-card-inner-{{ block_id }}">
+              {% if card_bg_image != blank %}
+                <img
+                  src="{{ card_bg_image | image_url: width: 800 }}"
+                  alt="{{ card_bg_image.alt | escape }}"
+                  class="natural-flavors-card-bg-{{ block_id }}"
+                  loading="lazy"
+                  width="{{ card_bg_image.width }}"
+                  height="{{ card_bg_image.height }}"
+                >
+              {% else %}
+                <div
+                  class="natural-flavors-card-bg-color-{{ block_id }}"
+                  style="background-color: {{ card_bg_color }};"
+                ></div>
+              {% endif %}
+
+              <div class="natural-flavors-card-content-{{ block_id }}">
+                {% if card_image != blank %}
+                  <img
+                    src="{{ card_image | image_url: width: 400 }}"
+                    alt="{{ card_image.alt | escape }}"
+                    class="natural-flavors-card-image-{{ block_id }}"
+                    loading="lazy"
+                    width="{{ card_image.width }}"
+                    height="{{ card_image.height }}"
+                  >
+                {% endif %}
+
+                {% if card_heading != blank %}
+                  <h3 class="natural-flavors-card-heading-{{ block_id }}">
+                    {{ card_heading }}
+                  </h3>
+                {% endif %}
+
+                {% if card_description != blank %}
+                  <p class="natural-flavors-card-description-{{ block_id }}">
+                    {{ card_description }}
+                  </p>
+                {% endif %}
+              </div>
+
+              {% if card_button_text != blank and card_button_link != blank %}
+                <span class="natural-flavors-card-hover-button-{{ block_id }}">
+                  {{ card_button_text }}
+                  {% if block.settings.show_card_button_arrow %}
+                    <svg
+                      class="natural-flavors-card-button-arrow-{{ block_id }}"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  {% endif %}
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        {% if card_button_link != blank %}
+          </a>
+        {% else %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if block.settings.show_header_button and block.settings.header_button_text != blank %}
+      <div class="natural-flavors-header-button-wrapper-{{ block_id }}">
+        <a
+          href="{{ block.settings.header_button_link }}"
+          class="natural-flavors-header-button-{{ block_id }}"
+        >
+          {{ block.settings.header_button_text }}
+          {% if block.settings.show_header_button_arrow %}
+            <svg
+              class="natural-flavors-header-button-arrow-{{ block_id }}"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          {% endif %}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</natural-flavors-showcase-{{ block_id }}>
+
+<script>
+  (function() {
+    class NaturalFlavorsShowcase{{ block_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.initEqualHeights();
+        window.addEventListener('resize', this.initEqualHeights.bind(this));
+      }
+
+      initEqualHeights() {
+        if (window.innerWidth > 749) {
+          const cards = this.querySelectorAll('.natural-flavors-card-inner-{{ block_id }}');
+          let maxHeight = 0;
+
+          cards.forEach(card => {
+            card.style.height = 'auto';
+            const height = card.offsetHeight;
+            if (height > maxHeight) {
+              maxHeight = height;
+            }
+          });
+
+          cards.forEach(card => {
+            card.style.height = maxHeight + 'px';
+          });
+        } else {
+          const cards = this.querySelectorAll('.natural-flavors-card-inner-{{ block_id }}');
+          cards.forEach(card => {
+            card.style.height = 'auto';
+          });
+        }
+      }
+
+      disconnectedCallback() {
+        window.removeEventListener('resize', this.initEqualHeights.bind(this));
+      }
+    }
+
+    customElements.define('natural-flavors-showcase-{{ block_id }}', NaturalFlavorsShowcase{{ block_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Natural flavors showcase",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section layout"
+    },
+    {
+      "type": "text",
+      "id": "section_custom_class",
+      "label": "Custom CSS class",
+      "info": "Add a custom class name to target this section with your own CSS"
+    },
+    {
+      "type": "image_picker",
+      "id": "section_bg_image",
+      "label": "Background image"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Background color",
+      "default": "#f9f9f9",
+      "info": "Used when no background image is set"
+    },
+    {
+      "type": "range",
+      "id": "container_max_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "label": "Container max width",
+      "default": 1400
+    },
+    {
+      "type": "header",
+      "content": "Section padding - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Section padding - Tablet"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_tablet",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_tablet",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Section padding - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Main heading"
+    },
+    {
+      "type": "text",
+      "id": "main_heading",
+      "label": "Heading text",
+      "default": "Discover Natural Flavors"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.1,
+      "unit": "em",
+      "label": "Letter spacing",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Heading font size - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Font size",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_bottom_spacing",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Heading font size - Tablet"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_tablet",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Font size",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "heading_bottom_spacing_tablet",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Heading font size - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_mobile",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Font size",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_bottom_spacing_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Description"
+    },
+    {
+      "type": "textarea",
+      "id": "main_description",
+      "label": "Description text",
+      "default": "Explore our collection of naturally sourced flavors crafted with care"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "description_line_height",
+      "min": 1,
+      "max": 2.5,
+      "step": 0.1,
+      "label": "Line height",
+      "default": 1.6
+    },
+    {
+      "type": "header",
+      "content": "Description font size - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "description_font_size",
+      "min": 12,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "description_bottom_spacing",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Description font size - Tablet"
+    },
+    {
+      "type": "range",
+      "id": "description_font_size_tablet",
+      "min": 12,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "description_bottom_spacing_tablet",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 25
+    },
+    {
+      "type": "header",
+      "content": "Description font size - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "description_font_size_mobile",
+      "min": 12,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "description_bottom_spacing_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Header section spacing - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "header_bottom_spacing",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Header section spacing - Tablet"
+    },
+    {
+      "type": "range",
+      "id": "header_bottom_spacing_tablet",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Header section spacing - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "header_bottom_spacing_mobile",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Card styling"
+    },
+    {
+      "type": "select",
+      "id": "card_text_position",
+      "label": "Card text position",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_box_shadow",
+      "label": "Enable box shadow",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Card spacing - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "card_spacing",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Spacing between cards",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Card spacing - Tablet"
+    },
+    {
+      "type": "range",
+      "id": "card_spacing_tablet",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Spacing between cards",
+      "default": 25
+    },
+    {
+      "type": "header",
+      "content": "Card spacing - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "card_spacing_mobile",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Spacing between cards",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Card image spacing - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "card_image_bottom_spacing",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Image bottom spacing",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Card image spacing - Tablet"
+    },
+    {
+      "type": "range",
+      "id": "card_image_bottom_spacing_tablet",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Image bottom spacing",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Card image spacing - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "card_image_bottom_spacing_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Image bottom spacing",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Card heading"
+    },
+    {
+      "type": "color",
+      "id": "card_heading_color",
+      "label": "Color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Card heading - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "card_heading_font_size",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Font size",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_heading_bottom_spacing",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Card heading - Tablet"
+    },
+    {
+      "type": "range",
+      "id": "card_heading_font_size_tablet",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Font size",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "card_heading_bottom_spacing_tablet",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Card heading - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "card_heading_font_size_mobile",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Font size",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_heading_bottom_spacing_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom spacing",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Card description"
+    },
+    {
+      "type": "color",
+      "id": "card_description_color",
+      "label": "Color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Card description - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "card_description_font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Card description - Tablet"
+    },
+    {
+      "type": "range",
+      "id": "card_description_font_size_tablet",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Card description - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "card_description_font_size_mobile",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 13
+    },
+    {
+      "type": "header",
+      "content": "Bottom button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header_button",
+      "label": "Show button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "header_button_text",
+      "label": "Button text",
+      "default": "View All"
+    },
+    {
+      "type": "url",
+      "id": "header_button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header_button_arrow",
+      "label": "Show arrow icon",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "header_button_bg_color",
+      "label": "Background color",
+      "default": "#4e7661"
+    },
+    {
+      "type": "color",
+      "id": "header_button_hover_bg_color",
+      "label": "Hover background color",
+      "default": "#3d5e4d"
+    },
+    {
+      "type": "color",
+      "id": "header_button_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Grid bottom spacing - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "grid_bottom_spacing",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Spacing above button",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Grid bottom spacing - Tablet"
+    },
+    {
+      "type": "range",
+      "id": "grid_bottom_spacing_tablet",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Spacing above button",
+      "default": 35
+    },
+    {
+      "type": "header",
+      "content": "Grid bottom spacing - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "grid_bottom_spacing_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Spacing above button",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Card button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_card_button_arrow",
+      "label": "Show arrow icon",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "card_button_bg_color",
+      "label": "Background color",
+      "default": "#4e7661"
+    },
+    {
+      "type": "color",
+      "id": "card_button_hover_bg_color",
+      "label": "Hover background color",
+      "default": "#3d5e4d"
+    },
+    {
+      "type": "color",
+      "id": "card_button_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Custom CSS"
+    },
+    {
+      "type": "html",
+      "id": "custom_css",
+      "label": "Custom CSS",
+      "info": "Add custom CSS to override or extend styles"
+    },
+    {
+      "type": "header",
+      "content": "Card 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "card_1_bg_image",
+      "label": "Background image"
+    },
+    {
+      "type": "color",
+      "id": "card_1_bg_color",
+      "label": "Background color",
+      "default": "#e8f4f0"
+    },
+    {
+      "type": "image_picker",
+      "id": "card_1_image",
+      "label": "Product image"
+    },
+    {
+      "type": "text",
+      "id": "card_1_heading",
+      "label": "Heading",
+      "default": "Vanilla Extract"
+    },
+    {
+      "type": "textarea",
+      "id": "card_1_description",
+      "label": "Description",
+      "default": "Pure and natural vanilla flavor"
+    },
+    {
+      "type": "text",
+      "id": "card_1_button_text",
+      "label": "Button text",
+      "default": "Learn More"
+    },
+    {
+      "type": "url",
+      "id": "card_1_button_link",
+      "label": "Card link"
+    },
+    {
+      "type": "header",
+      "content": "Card 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "card_2_bg_image",
+      "label": "Background image"
+    },
+    {
+      "type": "color",
+      "id": "card_2_bg_color",
+      "label": "Background color",
+      "default": "#f0f8e8"
+    },
+    {
+      "type": "image_picker",
+      "id": "card_2_image",
+      "label": "Product image"
+    },
+    {
+      "type": "text",
+      "id": "card_2_heading",
+      "label": "Heading",
+      "default": "Mint Essence"
+    },
+    {
+      "type": "textarea",
+      "id": "card_2_description",
+      "label": "Description",
+      "default": "Fresh and invigorating mint"
+    },
+    {
+      "type": "text",
+      "id": "card_2_button_text",
+      "label": "Button text",
+      "default": "Learn More"
+    },
+    {
+      "type": "url",
+      "id": "card_2_button_link",
+      "label": "Card link"
+    },
+    {
+      "type": "header",
+      "content": "Card 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "card_3_bg_image",
+      "label": "Background image"
+    },
+    {
+      "type": "color",
+      "id": "card_3_bg_color",
+      "label": "Background color",
+      "default": "#fff8e8"
+    },
+    {
+      "type": "image_picker",
+      "id": "card_3_image",
+      "label": "Product image"
+    },
+    {
+      "type": "text",
+      "id": "card_3_heading",
+      "label": "Heading",
+      "default": "Citrus Blend"
+    },
+    {
+      "type": "textarea",
+      "id": "card_3_description",
+      "label": "Description",
+      "default": "Zesty lemon and orange notes"
+    },
+    {
+      "type": "text",
+      "id": "card_3_button_text",
+      "label": "Button text",
+      "default": "Learn More"
+    },
+    {
+      "type": "url",
+      "id": "card_3_button_link",
+      "label": "Card link"
+    },
+    {
+      "type": "header",
+      "content": "Card 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "card_4_bg_image",
+      "label": "Background image"
+    },
+    {
+      "type": "color",
+      "id": "card_4_bg_color",
+      "label": "Background color",
+      "default": "#f8e8f0"
+    },
+    {
+      "type": "image_picker",
+      "id": "card_4_image",
+      "label": "Product image"
+    },
+    {
+      "type": "text",
+      "id": "card_4_heading",
+      "label": "Heading",
+      "default": "Berry Fusion"
+    },
+    {
+      "type": "textarea",
+      "id": "card_4_description",
+      "label": "Description",
+      "default": "Sweet mixed berry delight"
+    },
+    {
+      "type": "text",
+      "id": "card_4_button_text",
+      "label": "Button text",
+      "default": "Learn More"
+    },
+    {
+      "type": "url",
+      "id": "card_4_button_link",
+      "label": "Card link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Natural flavors showcase"
+    }
+  ]
+}
+{% endschema %}

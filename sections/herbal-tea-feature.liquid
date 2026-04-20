@@ -1,0 +1,789 @@
+{% comment %}
+  ============================================================
+  Section: Herbal Tea Feature — Content Split + Icon Grid
+  File: sections/herbal-tea-feature.liquid
+
+  Structure:
+    1. Hero Split Row  — eyebrow label | heading | body text |
+                         bullet list | CTA link | product image
+    2. Icon Grid Row   — centered heading + N-column icon cards
+
+  All content & styles are fully schema-driven.
+  ============================================================
+{% endcomment %}
+
+{%- liquid
+  assign section_id   = section.id
+  assign s            = section.settings
+
+  assign pt           = s.padding_top    | default: 60
+  assign pb           = s.padding_bottom | default: 60
+  assign bg           = s.background_color
+  assign text_col     = s.text_color
+  assign heading_col  = s.heading_color
+  assign eyebrow_col  = s.eyebrow_color
+  assign link_col     = s.link_color
+  assign divider_col  = s.divider_color
+  assign icon_col     = s.icon_color
+  assign grid_bg      = s.grid_background_color
+  assign grid_title_c = s.grid_title_color
+-%}
+
+{% style %}
+/* ── Root variables scoped to this section ─────────────────── */
+#shopify-section-{{ section_id }} {
+  --htf-bg:            {{ bg }};
+  --htf-text:          {{ text_col }};
+  --htf-heading:       {{ heading_col }};
+  --htf-eyebrow:       {{ eyebrow_col }};
+  --htf-link:          {{ link_col }};
+  --htf-divider:       {{ divider_col }};
+  --htf-icon:          {{ icon_col }};
+  --htf-grid-bg:       {{ grid_bg }};
+  --htf-grid-title:    {{ grid_title_c }};
+  --htf-pt:            {{ pt }}px;
+  --htf-pb:            {{ pb }}px;
+  --htf-radius:        {{ s.image_border_radius }}px;
+  --htf-btn-color:     {{ s.button_color }};
+  --htf-btn-hover:     {{ s.button_hover_color }};
+  --htf-col-gap:       {{ s.column_gap }}px;
+}
+
+/* ── Wrapper ────────────────────────────────────────────────── */
+.htf-wrapper {
+  background-color: var(--htf-bg);
+  color: var(--htf-text);
+  font-family: inherit;
+}
+
+/* ── Container ──────────────────────────────────────────────── */
+.htf-container {
+  max-width: {{ s.container_width }}px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PART 1 — SPLIT CONTENT ROW
+══════════════════════════════════════════════════════════════ */
+.htf-split {
+  display: flex;
+  align-items: center;
+  gap: var(--htf-col-gap);
+  padding-top: var(--htf-pt);
+  padding-bottom: var(--htf-pb);
+}
+
+/* Reverse image / text order when merchant toggles */
+.htf-split--reversed {
+  flex-direction: row-reverse;
+}
+
+/* ── Left / Text column ─────────────────────────────────────── */
+.htf-split__content {
+  flex: 1 1 50%;
+  max-width: 54%;
+}
+
+/* Eyebrow */
+.htf-eyebrow {
+  display: block;
+  font-size: {{ s.eyebrow_size }}px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--htf-eyebrow);
+  margin-bottom: 14px;
+}
+
+/* Main heading */
+.htf-heading {
+  font-size: clamp(28px, 4vw, {{ s.heading_size }}px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--htf-heading);
+  margin: 0 0 28px;
+  letter-spacing: -0.01em;
+}
+
+/* Body paragraphs */
+.htf-body {
+  font-size: {{ s.body_size }}px;
+  line-height: 1.75;
+  color: var(--htf-text);
+  margin-bottom: 20px;
+}
+
+/* ── Bullet list ─────────────────────────────────────────────── */
+.htf-list {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.htf-list li {
+  position: relative;
+  padding-left: 20px;
+  font-size: {{ s.body_size }}px;
+  line-height: 1.9;
+  color: var(--htf-text);
+}
+
+.htf-list li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--htf-text);
+}
+
+/* ── CTA link ─────────────────────────────────────────────────── */
+.htf-cta-link {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--htf-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 0.2s ease;
+}
+
+.htf-cta-link:hover {
+  opacity: 0.7;
+}
+
+/* ── Right / Image column ────────────────────────────────────── */
+.htf-split__media {
+  flex: 1 1 46%;
+  max-width: 46%;
+  position: relative;
+}
+
+.htf-split__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--htf-radius);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+}
+
+/* Placeholder when no image is set */
+.htf-split__image-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: #e8e3d9;
+  border-radius: var(--htf-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9e9589;
+  font-size: 14px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PART 2 — ICON GRID
+══════════════════════════════════════════════════════════════ */
+.htf-grid-section {
+  background-color: var(--htf-grid-bg);
+  padding-top: {{ s.grid_padding_top }}px;
+  padding-bottom: {{ s.grid_padding_bottom }}px;
+}
+
+/* Section heading */
+.htf-grid-section__heading {
+  text-align: center;
+  font-size: clamp(18px, 2.5vw, {{ s.grid_heading_size }}px);
+  font-weight: 700;
+  color: var(--htf-grid-title);
+  margin: 0 0 52px;
+  letter-spacing: -0.01em;
+}
+
+/* Grid layout */
+.htf-grid {
+  display: grid;
+  grid-template-columns: repeat({{ s.grid_columns }}, 1fr);
+  gap: 32px;
+}
+
+/* Each card */
+.htf-grid__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+/* Icon wrapper */
+.htf-grid__icon-wrap {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.htf-grid__icon-wrap img,
+.htf-grid__icon-wrap svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  color: var(--htf-icon);
+}
+
+/* Card title */
+.htf-grid__title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--htf-heading);
+  margin: 0;
+}
+
+/* Card description */
+.htf-grid__desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--htf-text);
+  margin: 0;
+  max-width: 180px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE — Tablet
+══════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 900px) {
+  .htf-split {
+    flex-direction: column !important; /* override reversed too */
+    gap: 36px;
+  }
+
+  .htf-split__content,
+  .htf-split__media {
+    max-width: 100%;
+    flex: none;
+    width: 100%;
+  }
+
+  .htf-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE — Mobile
+══════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 540px) {
+  .htf-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .htf-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .htf-grid__card {
+    gap: 10px;
+  }
+
+  .htf-grid__icon-wrap {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  .htf-grid {
+    grid-template-columns: 1fr;
+  }
+}
+{% endstyle %}
+
+{% assign has_content = false %}
+
+{% if s.eyebrow != blank
+  or s.heading != blank
+  or s.body_text_1 != blank
+  or s.body_text_2 != blank
+  or s.feature_image != blank
+  or s.grid_heading != blank %}
+  {% assign has_content = true %}
+{% endif %}
+
+{% for block in section.blocks %}
+  {% if block.settings.bullet_text != blank
+    or block.settings.card_title != blank
+    or block.settings.card_desc != blank
+    or block.settings.icon_image != blank %}
+    {% assign has_content = true %}
+  {% endif %}
+{% endfor %}
+
+{% if has_content or request.design_mode %}
+
+<div class="htf-wrapper" id="htf-{{ section_id }}">
+
+  <!-- ══════════════════════════════════════════════════════
+       PART 1 — SPLIT CONTENT ROW
+  ══════════════════════════════════════════════════════ -->
+  <div class="htf-container">
+    <div class="htf-split{% if s.reverse_layout %} htf-split--reversed{% endif %}">
+
+
+            <!-- Right: Product / Feature image -->
+      <div class="htf-split__media">
+        {%- if s.feature_image != blank -%}
+          <img
+            class="htf-split__image"
+            src="{{ s.feature_image | image_url: width: 900 }}"
+            srcset="
+              {{ s.feature_image | image_url: width: 450 }} 450w,
+              {{ s.feature_image | image_url: width: 700 }} 700w,
+              {{ s.feature_image | image_url: width: 900 }} 900w
+            "
+            sizes="(max-width: 900px) 100vw, 46vw"
+            alt="{{ s.feature_image.alt | default: s.heading | escape }}"
+            width="{{ s.feature_image.width }}"
+            height="{{ s.feature_image.height }}"
+            loading="lazy"
+          >
+        {%- else -%}
+          <div class="htf-split__image-placeholder">
+            {{ 'image' | placeholder_svg_tag }}
+          </div>
+        {%- endif -%}
+      </div>
+      <!-- /Right -->
+
+      <!-- Left: Text content -->
+      <div class="htf-split__content">
+
+        {%- if s.eyebrow != blank -%}
+          <span class="htf-eyebrow">{{ s.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        {%- if s.heading != blank -%}
+          <h2 class="htf-heading">{{ s.heading | escape }}</h2>
+        {%- endif -%}
+
+        {%- if s.body_text_1 != blank -%}
+          <p class="htf-body">{{ s.body_text_1 }}</p>
+        {%- endif -%}
+
+        {%- if s.body_text_2 != blank -%}
+          <p class="htf-body">{{ s.body_text_2 }}</p>
+        {%- endif -%}
+
+        <!-- Bullet list — collected from bullet blocks -->
+        {%- assign bullet_blocks = section.blocks | where: 'type', 'bullet' -%}
+        {%- if bullet_blocks.size > 0 -%}
+          <ul class="htf-list">
+            {%- for block in bullet_blocks -%}
+              {%- if block.settings.bullet_text != blank -%}
+                <li {{ block.shopify_attributes }}>{{ block.settings.bullet_text | escape }}</li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if s.cta_text != blank and s.cta_link != blank -%}
+          <a href="{{ s.cta_link }}" class="htf-cta-link">{{ s.cta_text | escape }}</a>
+        {%- endif -%}
+
+      </div>
+      <!-- /Left -->
+
+    </div><!-- /htf-split -->
+  </div><!-- /htf-container -->
+
+  <!-- ══════════════════════════════════════════════════════
+       PART 2 — ICON GRID
+  ══════════════════════════════════════════════════════ -->
+  {%- assign icon_blocks = section.blocks | where: 'type', 'icon_card' -%}
+  {%- if icon_blocks.size > 0 or s.grid_heading != blank -%}
+    <div class="htf-grid-section">
+      <div class="htf-container">
+
+        {%- if s.grid_heading != blank -%}
+          <h2 class="htf-grid-section__heading">{{ s.grid_heading | escape }}</h2>
+        {%- endif -%}
+
+        {%- if icon_blocks.size > 0 -%}
+          <div class="htf-grid">
+            {%- for block in icon_blocks -%}
+              <div class="htf-grid__card" {{ block.shopify_attributes }}>
+
+                <!-- Icon: uploaded image or inline SVG fallback -->
+                <div class="htf-grid__icon-wrap">
+                  {%- if block.settings.icon_image != blank -%}
+                    <img
+                      src="{{ block.settings.icon_image | image_url: width: 128 }}"
+                      alt="{{ block.settings.icon_image.alt | default: block.settings.card_title | escape }}"
+                      width="64"
+                      height="64"
+                      loading="lazy"
+                    >
+                  {%- else -%}
+                    <!-- Default leaf SVG icon (merchants replace via editor) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="{{ icon_col }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M32 56C32 56 12 42 12 26a20 20 0 0 1 40 0c0 16-20 30-20 30z"/>
+                      <line x1="32" y1="56" x2="32" y2="28"/>
+                    </svg>
+                  {%- endif -%}
+                </div>
+
+                {%- if block.settings.card_title != blank -%}
+                  <p class="htf-grid__title">{{ block.settings.card_title | escape }}</p>
+                {%- endif -%}
+
+                {%- if block.settings.card_desc != blank -%}
+                  <p class="htf-grid__desc">{{ block.settings.card_desc | escape }}</p>
+                {%- endif -%}
+
+              </div>
+            {%- endfor -%}
+          </div><!-- /htf-grid -->
+        {%- endif -%}
+
+      </div><!-- /htf-container -->
+    </div><!-- /htf-grid-section -->
+  {%- endif -%}
+
+</div><!-- /htf-wrapper -->
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Herbal Tea Feature",
+  "tag": "section",
+  "class": "section-herbal-tea-feature",
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "⚙️ Layout"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Max container width (px)",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "default": 1280
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap (px)",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "checkbox",
+      "id": "reverse_layout",
+      "label": "Reverse layout (image on left)",
+      "default": false
+    },
+
+    {
+      "type": "header",
+      "content": "📐 Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Section padding top (px)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Section padding bottom (px)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 72
+    },
+
+    {
+      "type": "header",
+      "content": "🎨 Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#f5f0e8"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#1a3d2b"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow / label color",
+      "default": "#b5873a"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Body text color",
+      "default": "#3b3b3b"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "CTA link color",
+      "default": "#b5873a"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider / accent color",
+      "default": "#d4c9b2"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button color",
+      "default": "#1a3d2b"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_color",
+      "label": "Button hover color",
+      "default": "#2d6147"
+    },
+
+    {
+      "type": "header",
+      "content": "📝 Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading font size (px)",
+      "min": 28,
+      "max": 72,
+      "step": 2,
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow font size (px)",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body text font size (px)",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "default": 15
+    },
+
+    {
+      "type": "header",
+      "content": "✏️ Split Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "Herbal Tea Culture"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main heading",
+      "default": "Discover the Wellness of Olive Leaf Tea & Refreshing Mint."
+    },
+    {
+      "type": "richtext",
+      "id": "body_text_1",
+      "label": "Body paragraph 1",
+      "default": "<p>Many tea drinkers explore olive leaf tea benefits as part of their herbal tea habits. Olive leaf tea is appreciated for being plant-derived and prepared directly from leaf tea leaves.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "body_text_2",
+      "label": "Body paragraph 2",
+      "default": "<p>Mint tea is widely known for its refreshing taste and cooling aroma. When combined with olive leaf tea, it creates a smooth peppermint tea style blend that remains light and approachable.</p>"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA link text",
+      "default": "Learn More about Brewing Rituals"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link URL"
+    },
+
+    {
+      "type": "header",
+      "content": "🖼️ Feature Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "feature_image",
+      "label": "Feature / product image"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius (px)",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "default": 12
+    },
+
+    {
+      "type": "header",
+      "content": "🔲 Icon Grid"
+    },
+    {
+      "type": "color",
+      "id": "grid_background_color",
+      "label": "Grid section background",
+      "default": "#f5f0e8"
+    },
+    {
+      "type": "color",
+      "id": "grid_title_color",
+      "label": "Grid section heading color",
+      "default": "#1a3d2b"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Default SVG icon color",
+      "default": "#b5873a"
+    },
+    {
+      "type": "text",
+      "id": "grid_heading",
+      "label": "Icon grid heading",
+      "default": "4-Column Icon Grid: The Clean Tea Standards"
+    },
+    {
+      "type": "range",
+      "id": "grid_heading_size",
+      "label": "Grid heading font size (px)",
+      "min": 16,
+      "max": 40,
+      "step": 1,
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "grid_columns",
+      "label": "Grid columns (desktop)",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "grid_padding_top",
+      "label": "Grid padding top (px)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "grid_padding_bottom",
+      "label": "Grid padding bottom (px)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    }
+
+  ],
+
+  "blocks": [
+    {
+      "type": "bullet",
+      "name": "Bullet Point",
+      "settings": [
+        {
+          "type": "text",
+          "id": "bullet_text",
+          "label": "Bullet text",
+          "default": "Suitable for Morning Cups"
+        }
+      ]
+    },
+    {
+      "type": "icon_card",
+      "name": "Icon Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Icon image (SVG/PNG, transparent bg recommended)"
+        },
+        {
+          "type": "text",
+          "id": "card_title",
+          "label": "Card title",
+          "default": "Caffeine-Free"
+        },
+        {
+          "type": "text",
+          "id": "card_desc",
+          "label": "Card description",
+          "default": "A soothing evening herbal tea relaxation."
+        }
+      ]
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "Herbal Tea Feature",
+      "blocks": [
+        { "type": "bullet", "settings": { "bullet_text": "Suitable for Morning Cups" } },
+        { "type": "bullet", "settings": { "bullet_text": "Afternoon Refreshment" } },
+        { "type": "bullet", "settings": { "bullet_text": "Evening Herbal Relaxation" } },
+        { "type": "icon_card", "settings": { "card_title": "Caffeine-Free",   "card_desc": "A soothing evening herbal tea relaxation." } },
+        { "type": "icon_card", "settings": { "card_title": "Antioxidants",    "card_desc": "Supports balanced tea and caffeine routines." } },
+        { "type": "icon_card", "settings": { "card_title": "Plant-Derived",   "card_desc": "Prepared directly from leaf tea leaves." } },
+        { "type": "icon_card", "settings": { "card_title": "India-Sourced",   "card_desc": "Popular choice in tea shop selections across India." } }
+      ]
+    }
+  ],
+
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

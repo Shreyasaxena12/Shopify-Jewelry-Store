@@ -1,0 +1,260 @@
+{% assign sid = section.id %}
+
+{% style %}
+#why-olitia-{{ sid }} {
+  background-color: {{ section.settings.section_bg }};
+  {% if section.settings.section_bg_image %}
+    background-image: url({{ section.settings.section_bg_image | image_url: width: 2000 }});
+    background-size: cover;
+    background-position: center;
+  {% endif %}
+  padding-top: {{ section.settings.padding_top_desktop }}px;
+  padding-bottom: {{ section.settings.padding_bottom_desktop }}px;
+}
+
+@media (max-width: 991px) {
+  #why-olitia-{{ sid }} {
+    padding-top: {{ section.settings.padding_top_tablet }}px;
+    padding-bottom: {{ section.settings.padding_bottom_tablet }}px;
+  }
+}
+
+@media (max-width: 749px) {
+  #why-olitia-{{ sid }} {
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+  }
+}
+
+#why-olitia-{{ sid }} .container {
+  max-width: {{ section.settings.container_width }}px;
+  margin: auto;
+  padding: 0 20px;
+  text-align: center;
+}
+
+#why-olitia-{{ sid }} .main-heading {
+  font-size: {{ section.settings.heading_size_desktop }}px;
+  color: {{ section.settings.heading_color }};
+  margin-bottom: {{ section.settings.space_heading_subtitle }}px;
+}
+
+#why-olitia-{{ sid }} .main-heading span {
+  color: {{ section.settings.highlight_color }};
+  font-style: italic;
+}
+
+@media (max-width: 991px) {
+  #why-olitia-{{ sid }} .main-heading {
+    font-size: {{ section.settings.heading_size_tablet }}px;
+  }
+}
+
+@media (max-width: 749px) {
+  #why-olitia-{{ sid }} .main-heading {
+    font-size: {{ section.settings.heading_size_mobile }}px;
+  }
+}
+
+#why-olitia-{{ sid }} .subtitle {
+  font-size: {{ section.settings.subtitle_size }}px;
+  color: {{ section.settings.subtitle_color }};
+  margin-bottom: {{ section.settings.space_subtitle_desc }}px;
+}
+
+#why-olitia-{{ sid }} .description {
+  font-size: {{ section.settings.description_size }}px;
+  color: {{ section.settings.description_color }};
+  max-width: 720px;
+  margin: 0 auto 40px;
+}
+
+#why-olitia-{{ sid }} .cards-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: {{ section.settings.cards_title_size }}px;
+  color: {{ section.settings.cards_title_color }};
+  margin-bottom: 40px;
+}
+
+#why-olitia-{{ sid }} .cards-title img {
+  width: {{ section.settings.icon_size }}px;
+}
+
+#why-olitia-{{ sid }} .cards {
+  display: grid;
+  grid-template-columns: repeat({{ section.settings.desktop_columns }}, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 991px) {
+  #why-olitia-{{ sid }} .cards {
+    grid-template-columns: repeat({{ section.settings.tablet_columns }}, 1fr);
+  }
+}
+
+@media (max-width: 749px) {
+  #why-olitia-{{ sid }} .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+#why-olitia-{{ sid }} .card {
+  background: {{ section.settings.card_bg }};
+  padding: {{ section.settings.card_padding }}px;
+  border-radius: 14px;
+}
+
+#why-olitia-{{ sid }} .card img {
+  width: 48px;
+  margin-bottom: 14px;
+}
+
+#why-olitia-{{ sid }} .card h4 {
+  color: {{ section.settings.card_heading_color }};
+  margin-bottom: 10px;
+}
+
+#why-olitia-{{ sid }} .card p {
+  color: {{ section.settings.card_desc_color }};
+  font-size: 14px;
+}
+
+{{ section.settings.custom_css }}
+{% endstyle %}
+
+<section id="why-olitia-{{ sid }}" class="{{ section.settings.custom_class }} why-olitia-main-outer">
+  <div class="container">
+
+    <!-- HEADER CONTENT -->
+    <h2 class="main-heading">
+      {{ section.settings.heading_text }}
+      <span>{{ section.settings.heading_highlight }}</span>
+    </h2>
+
+    <div class="subtitle">{{ section.settings.subtitle }}</div>
+    <div class="description">{{ section.settings.description }}</div>
+
+    <!-- CARD HEADER -->
+    {% if section.settings.show_cards_header %}
+      <div class="cards-title">
+        {{ section.settings.cards_title_before }}
+        {% if section.settings.cards_icon %}
+          <img src="{{ section.settings.cards_icon | image_url: width: 100 }}" alt="">
+        {% endif %}
+        {{ section.settings.cards_title_after }}
+      </div>
+    {% endif %}
+
+    <!-- CARDS -->
+    <div class="cards">
+
+      {% if section.settings.card1_show %}
+      <div class="card">
+        {% if section.settings.card1_icon %}
+          <img src="{{ section.settings.card1_icon | image_url: width: 100 }}" alt="">
+        {% endif %}
+        <h4>{{ section.settings.card1_heading }}</h4>
+        <p>{{ section.settings.card1_desc }}</p>
+      </div>
+      {% endif %}
+
+      {% if section.settings.card2_show %}
+      <div class="card">
+        {% if section.settings.card2_icon %}
+          <img src="{{ section.settings.card2_icon | image_url: width: 100 }}" alt="">
+        {% endif %}
+        <h4>{{ section.settings.card2_heading }}</h4>
+        <p>{{ section.settings.card2_desc }}</p>
+      </div>
+      {% endif %}
+
+      {% if section.settings.card3_show %}
+      <div class="card">
+        {% if section.settings.card3_icon %}
+          <img src="{{ section.settings.card3_icon | image_url: width: 100 }}" alt="">
+        {% endif %}
+        <h4>{{ section.settings.card3_heading }}</h4>
+        <p>{{ section.settings.card3_desc }}</p>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Header Content + Cards",
+  "settings": [
+    { "type": "color", "id": "section_bg", "label": "Section background", "default": "#ffffff" },
+    { "type": "image_picker", "id": "section_bg_image", "label": "Background image" },
+
+    { "type": "range", "id": "padding_top_desktop", "min": 0, "max": 200, "step": 10, "label": "Desktop padding top", "default": 80 },
+    { "type": "range", "id": "padding_bottom_desktop", "min": 0, "max": 200, "step": 10, "label": "Desktop padding bottom", "default": 80 },
+    { "type": "range", "id": "padding_top_tablet", "min": 0, "max": 200, "step": 10, "label": "Tablet padding top", "default": 60 },
+    { "type": "range", "id": "padding_bottom_tablet", "min": 0, "max": 200, "step": 10, "label": "Tablet padding bottom", "default": 60 },
+    { "type": "range", "id": "padding_top_mobile", "min": 0, "max": 200, "step": 10, "label": "Mobile padding top", "default": 40 },
+    { "type": "range", "id": "padding_bottom_mobile", "min": 0, "max": 200, "step": 10, "label": "Mobile padding bottom", "default": 40 },
+
+    { "type": "range", "id": "container_width", "min": 800, "max": 1400, "step": 50, "label": "Container width", "default": 1200 },
+
+    { "type": "text", "id": "heading_text", "label": "Heading text", "default": "Why" },
+    { "type": "text", "id": "heading_highlight", "label": "Highlighted text", "default": "OLITIA?" },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#1d2f27" },
+    { "type": "color", "id": "highlight_color", "label": "Highlight color", "default": "#1d2f27" },
+
+    { "type": "range", "id": "heading_size_desktop", "min": 24, "max": 64, "step": 2, "label": "Heading size desktop", "default": 42 },
+    { "type": "range", "id": "heading_size_tablet", "min": 24, "max": 64, "step": 2, "label": "Heading size tablet", "default": 36 },
+    { "type": "range", "id": "heading_size_mobile", "min": 20, "max": 48, "step": 2, "label": "Heading size mobile", "default": 28 },
+
+    { "type": "range", "id": "space_heading_subtitle", "min": 0, "max": 40, "step": 2, "label": "Heading → Subtitle gap", "default": 12 },
+    { "type": "range", "id": "space_subtitle_desc", "min": 0, "max": 40, "step": 2, "label": "Subtitle → Description gap", "default": 16 },
+
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Breathe in. Relax. Sip the golden goodness of olives." },
+    { "type": "color", "id": "subtitle_color", "label": "Subtitle color", "default": "#b59a5b" },
+    { "type": "range", "id": "subtitle_size", "min": 12, "max": 26, "step": 1, "label": "Subtitle size", "default": 16 },
+
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Olive leaves have been used for centuries for their gentle flavour and wellness benefits." },
+    { "type": "color", "id": "description_color", "label": "Description color", "default": "#555555" },
+    { "type": "range", "id": "description_size", "min": 12, "max": 22, "step": 1, "label": "Description size", "default": 15 },
+
+    { "type": "checkbox", "id": "show_cards_header", "label": "Show cards header", "default": true },
+    { "type": "text", "id": "cards_title_before", "label": "Cards title before", "default": "SUSTAINABILITY AT" },
+    { "type": "text", "id": "cards_title_after", "label": "Cards title after", "default": "HEART" },
+    { "type": "image_picker", "id": "cards_icon", "label": "Inline icon image" },
+    { "type": "range", "id": "icon_size", "min": 16, "max": 48, "step": 2, "label": "Icon size", "default": 22 },
+
+    { "type": "range", "id": "desktop_columns", "min": 1, "max": 4, "step": 1, "label": "Desktop columns", "default": 3 },
+    { "type": "range", "id": "tablet_columns", "min": 1, "max": 3, "step": 1, "label": "Tablet columns", "default": 2 },
+
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#ffffff" },
+    { "type": "color", "id": "card_heading_color", "label": "Card heading color", "default": "#1d2f27" },
+    { "type": "color", "id": "card_desc_color", "label": "Card description color", "default": "#555555" },
+    { "type": "range", "id": "card_padding", "min": 10, "max": 60, "step": 2, "label": "Card padding", "default": 24 },
+
+    { "type": "checkbox", "id": "card1_show", "label": "Show card 1", "default": true },
+    { "type": "image_picker", "id": "card1_icon", "label": "Card 1 icon" },
+    { "type": "text", "id": "card1_heading", "label": "Card 1 heading", "default": "Desert Greening Through Olives" },
+    { "type": "textarea", "id": "card1_desc", "label": "Card 1 description", "default": "Olive trees thrive in low-water conditions, helping restore arid lands." },
+
+    { "type": "checkbox", "id": "card2_show", "label": "Show card 2", "default": true },
+    { "type": "image_picker", "id": "card2_icon", "label": "Card 2 icon" },
+    { "type": "text", "id": "card2_heading", "label": "Card 2 heading", "default": "Women-Led Leaf Harvesting" },
+    { "type": "textarea", "id": "card2_desc", "label": "Card 2 description", "default": "Carefully hand-harvested by trained rural women." },
+
+    { "type": "checkbox", "id": "card3_show", "label": "Show card 3", "default": true },
+    { "type": "image_picker", "id": "card3_icon", "label": "Card 3 icon" },
+    { "type": "text", "id": "card3_heading", "label": "Card 3 heading", "default": "Zero-Waste & Ethical Processing" },
+    { "type": "textarea", "id": "card3_desc", "label": "Card 3 description", "default": "Processed responsibly to preserve nature and purity." },
+
+    { "type": "text", "id": "custom_class", "label": "Custom CSS class" },
+    { "type": "textarea", "id": "custom_css", "label": "Custom CSS" }
+  ],
+  "presets": [
+    { "name": "Header Content + Cards" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,514 @@
+{%- comment -%}
+Why Choose Us — Updated Layout
+UI updated but Shopify settings preserved
+{%- endcomment -%}
+
+{% style %}
+
+#shopify-section-{{ section.id }} {
+  --wc-bg:            {{ section.settings.bg_color }};
+  --wc-heading-color: {{ section.settings.heading_color }};
+  --wc-accent-color:  {{ section.settings.accent_color }};
+  --wc-icon-color:    {{ section.settings.icon_color }};
+  --wc-text-color:    {{ section.settings.text_color }};
+  --wc-pt:            {{ section.settings.padding_top }}px;
+  --wc-pb:            {{ section.settings.padding_bottom }}px;
+}
+
+.wc-section{
+background:var(--wc-bg);
+padding-top:var(--wc-pt);
+padding-bottom:var(--wc-pb);
+position:relative;
+overflow:hidden;
+}
+
+/* Background pattern */
+
+{% if section.settings.bg_image != blank %}
+
+.wc-section::before{
+content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:url({{ section.settings.bg_image | image_url: width:2000 }});
+    background-repeat: no-repeat;
+    background-size: cover;
+    /* opacity: 0.18; */
+    pointer-events: none;
+}
+
+{% endif %}
+
+.wc-container{
+max-width: {{ section.settings.container_width }}px;
+margin:auto;
+padding:0 24px;
+position:relative;
+z-index:2;
+}
+
+.wc-heading-wrap{
+text-align: {{ section.settings.heading_alignment }};
+margin-bottom:70px;
+}
+
+.wc-heading{
+font-size:60px;
+font-weight:400;
+color:var(--wc-heading-color);
+}
+
+.wc-heading em{
+font-style:italic;
+font-family:EB Garamond,serif;
+}
+
+.wc-heading-wrap p{
+margin:10px auto 0;
+color:var(--wc-text-color);
+font-size:20px;
+}
+
+/* NEW LAYOUT */
+
+.wc-layout{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:80px;
+align-items:center;
+}
+
+/* IMAGE */
+
+.wc-image-wrap{
+max-width:520px;
+margin:auto;
+}
+
+.wc-arch {
+    position: relative;
+    border: 1.5px solid var(--wc-accent-color);
+    border-bottom: none;
+    border-top-left-radius: 260px;
+    border-top-right-radius: 260px;
+    padding: 10px;
+    height: 734px;
+}
+
+/* .wc-arch::before{
+content:"";
+position:absolute;
+top:6px;
+left:6px;
+right:6px;
+bottom:6px;
+border:1.5px solid var(--wc-accent-color);
+border-top-left-radius:250px;
+border-top-right-radius:250px;
+pointer-events:none;
+} */
+
+.wc-arch img{
+width:100%;
+height:100%;
+object-fit:cover;
+border-top-left-radius:240px;
+border-top-right-radius:240px;
+display:block;
+}
+
+/* FEATURES */
+
+.wc-features{
+display:flex;
+flex-direction:column;
+gap:20px;
+}
+
+.wc-feature {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+
+.wc-feature:last-child{
+border-bottom:none;
+padding-bottom:0;
+}
+
+.wc-icon-wrap{
+width:70px;
+flex-shrink:0;
+}
+
+.wc-icon-wrap img{
+width:100%;
+object-fit:contain;
+}
+
+.wc-icon-placeholder{
+width:60px;
+height:60px;
+border:1.5px solid var(--wc-icon-color);
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.wc-icon-placeholder svg{
+width:28px;
+height:28px;
+stroke:var(--wc-icon-color);
+fill:none;
+stroke-width:1.4;
+}
+
+.wc-feature__title {
+    font-size: 30px;
+    margin: 0 0 6px;
+    color: var(--wc-heading-color);
+    font-family: EB Garamond, serif;
+    font-weight: 500;
+}
+
+.wc-feature__desc {
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--wc-text-color);
+}
+
+/* MOBILE */
+
+@media(max-width:900px){
+
+.wc-layout{
+grid-template-columns:1fr;
+gap:50px;
+}
+
+.wc-heading {
+    font-size: 47px;
+}
+
+
+}
+
+@media(max-width:768px){
+  .wc-layout {
+    display: flex;
+    flex-direction: column-reverse;
+}
+.wc-arch {
+    height: 528px;
+}
+.wc-heading-wrap p {
+    font-size: 19px;
+}
+.wc-section {
+    padding-top: 32px;
+}
+.wc-icon-wrap {
+    width: 55px;
+}
+.wc-feature {
+    gap: 24px;
+}
+.wc-feature__title {
+    font-size: 26px;
+}
+.wc-feature__desc {
+    font-size: 16px;
+}
+}
+
+{% endstyle %}
+
+
+<section
+class="wc-section"
+id="wc-{{ section.id }}"
+>
+
+<div class="wc-container">
+
+<div class="wc-heading-wrap">
+
+<h2 class="wc-heading">
+
+{% if section.settings.heading != blank %}
+{{ section.settings.heading }}
+{% else %}
+Why Choose <em>Olitia</em>?
+{% endif %}
+
+</h2>
+
+{% if section.settings.subheading != blank %}
+<p>{{ section.settings.subheading }}</p>
+{% endif %}
+
+</div>
+
+
+<div class="wc-layout">
+
+
+<div class="wc-image-wrap">
+
+{% if section.settings.circle_image != blank %}
+
+<div class="wc-arch">
+
+<img
+src="{{ section.settings.circle_image | image_url: width:900 }}"
+alt="{{ section.settings.circle_image_alt }}"
+loading="lazy">
+
+</div>
+
+{% endif %}
+
+</div>
+
+
+<div class="wc-features">
+
+{% for block in section.blocks %}
+
+<div class="wc-feature" {{ block.shopify_attributes }}>
+
+<div class="wc-icon-wrap">
+
+{% if block.settings.icon_image != blank %}
+
+<img
+src="{{ block.settings.icon_image | image_url: width:160 }}"
+alt="{{ block.settings.title }}"
+loading="lazy">
+
+{% else %}
+
+<div class="wc-icon-placeholder">
+
+<svg viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="9"/>
+<line x1="12" y1="8" x2="12" y2="12"/>
+<line x1="12" y1="12" x2="15" y2="14"/>
+</svg>
+
+</div>
+
+{% endif %}
+
+</div>
+
+
+<div>
+
+{% if block.settings.title != blank %}
+
+<h3 class="wc-feature__title">
+{{ block.settings.title }}
+</h3>
+
+{% endif %}
+
+
+{% if block.settings.description != blank %}
+
+<p class="wc-feature__desc">
+{{ block.settings.description }}
+</p>
+
+{% endif %}
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Why Choose Us",
+  "tag": "section",
+  "class": "why-choose-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "html",
+      "id": "heading",
+      "label": "Heading HTML",
+      "default": "Why Choose <em>Olitia</em>?"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Sub Heading",
+      "default": "Every cup delivers a gentle, nourishing experience designed to help you unwind."
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "Background pattern/image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "circle_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "circle_image_alt",
+      "label": "Image alt text",
+      "default": "Brand lifestyle image"
+    },
+
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Container width",
+      "min": 800,
+      "max": 1600,
+      "step": 40,
+      "default": 1200
+    },
+
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 80
+    },
+
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#faf9f6"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#2b3022"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#6b6b5e"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon",
+      "default": "#b8a87a"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#b8a87a"
+    }
+  ],
+
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Feature Title"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Short supporting description."
+        }
+      ]
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "Why Choose Us"
+    }
+  ]
+}
+{% endschema %}

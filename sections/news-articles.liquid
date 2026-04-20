@@ -1,0 +1,330 @@
+{% assign sid = section.id %}
+{% assign blog_handle = section.settings.blog %}
+
+<style>
+#news-articles-{{ sid }} {
+  padding: {{ section.settings.pad_top }}px 20px {{ section.settings.pad_bottom }}px;
+  background: {{ section.settings.bg_color }};
+}
+
+#news-articles-{{ sid }} .container {
+  max-width: {{ section.settings.container_width }}px;
+  margin: auto;
+}
+
+#news-articles-{{ sid }} h2 {
+  text-align: center;
+  font-size: {{ section.settings.heading_size }}px;
+  color: {{ section.settings.heading_color }};
+  margin-bottom: 40px;
+  font-family: EB Garamond, serif;
+  font-style: italic;
+  letter-spacing: -2px;
+}
+
+/* GRID */
+.news-grid {
+    display: flex;
+    {% comment %} grid-template-columns: 2fr 1fr; {% endcomment %}
+    gap: 40px;
+    align-items: center;
+    justify-content: center;
+}
+
+/* CLICKABLE FIX */
+.featured-article,
+.manual-featured,
+.side-article{
+  text-decoration:none;
+  color:inherit;
+  display:block;
+}
+
+/* HOVER EFFECT */
+.featured-article:hover,
+.manual-featured:hover{
+  transform: translateY(-6px);
+  transition:.3s;
+}
+
+.featured-article:hover h3,
+.side-article:hover h4,
+.manual-featured:hover h3{
+  text-decoration: underline;
+}
+
+/* IMAGES */
+.featured-article img,
+.manual-featured img {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.article-meta {
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 8px;
+}
+
+.featured-article h3,
+.manual-featured h3 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.featured-article p,
+.manual-featured p {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.side-articles {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.side-article {
+  display: flex;
+  gap: 14px;
+}
+
+.side-article img {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+}
+
+.side-article h4 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+/* MOBILE */
+@media (max-width: 900px) {
+  .news-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+
+<section id="news-articles-{{ sid }}">
+  <div class="container">
+
+    <h2>{{ section.settings.heading }}</h2>
+
+    {% if blog_handle != blank and blogs[blog_handle].articles.size > 0 %}
+    <!-- BLOG MODE -->
+    <div class="news-grid">
+
+      {% assign first_article = blogs[blog_handle].articles.first %}
+
+      {% if first_article.url != blank %}
+      <a href="{{ first_article.url }}" class="featured-article" target="_blank">
+      {% else %}
+      <div class="featured-article">
+      {% endif %}
+
+        {% if first_article.image %}
+          <img src="{{ first_article.image | image_url: width: 900 }}">
+        {% endif %}
+
+        <div class="article-meta">
+          {{ first_article.published_at | date: "%B %d, %Y" }}
+        </div>
+
+        <h3>{{ first_article.title }}</h3>
+        <p>{{ first_article.excerpt_or_content | strip_html | truncate: 220 }}</p>
+
+      {% if first_article.url != blank %}
+      </a>
+      {% else %}
+      </div>
+      {% endif %}
+
+
+      <!-- SIDE ARTICLES -->
+      <div class="side-articles">
+        {% for article in blogs[blog_handle].articles offset:1 limit:3 %}
+
+        {% if article.url != blank %}
+        <a href="{{ article.url }}" class="side-article" target="_blank">
+        {% else %}
+        <div class="side-article">
+        {% endif %}
+
+          {% if article.image %}
+            <img src="{{ article.image | image_url: width: 200 }}">
+          {% endif %}
+
+          <div>
+            <div class="article-meta">
+              {{ article.published_at | date: "%b %d, %Y" }}
+            </div>
+            <h4>{{ article.title }}</h4>
+          </div>
+
+        {% if article.url != blank %}
+        </a>
+        {% else %}
+        </div>
+        {% endif %}
+
+        {% endfor %}
+      </div>
+
+    </div>
+
+
+    {% else %}
+    <!-- MANUAL MODE -->
+    <div class="news-grid">
+
+      {% if section.settings.manual_link != blank %}
+      <a href="{{ section.settings.manual_link }}" class="manual-featured" target="_blank">
+      {% else %}
+      <div class="manual-featured">
+      {% endif %}
+
+        {% if section.settings.manual_image %}
+          <img src="{{ section.settings.manual_image | image_url }}">
+        {% endif %}
+
+        <h3>{{ section.settings.manual_title }}</h3>
+        <p>{{ section.settings.manual_text }}</p>
+
+      {% if section.settings.manual_link != blank %}
+      </a>
+      {% else %}
+      </div>
+      {% endif %}
+
+
+      <!-- SIDE MANUAL -->
+      <div class="side-articles">
+
+        {% if section.settings.side1_title != blank %}
+
+          {% if section.settings.side1_link != blank %}
+          <a href="{{ section.settings.side1_link }}" class="side-article" target="_blank">
+          {% else %}
+          <div class="side-article">
+          {% endif %}
+
+            {% if section.settings.side1_image %}
+              <img src="{{ section.settings.side1_image | image_url }}">
+            {% endif %}
+
+            <div>
+              <h4>{{ section.settings.side1_title }}</h4>
+            </div>
+
+          {% if section.settings.side1_link != blank %}
+          </a>
+          {% else %}
+          </div>
+          {% endif %}
+
+        {% endif %}
+
+
+        {% if section.settings.side2_title != blank %}
+
+          {% if section.settings.side2_link != blank %}
+          <a href="{{ section.settings.side2_link }}" class="side-article" target="_blank">
+          {% else %}
+          <div class="side-article">
+          {% endif %}
+
+            {% if section.settings.side2_image %}
+              <img src="{{ section.settings.side2_image | image_url }}">
+            {% endif %}
+
+            <div>
+              <h4>{{ section.settings.side2_title }}</h4>
+            </div>
+
+          {% if section.settings.side2_link != blank %}
+          </a>
+          {% else %}
+          </div>
+          {% endif %}
+
+        {% endif %}
+
+      </div>
+
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+
+{% schema %}
+{
+  "name": "News Articles",
+  "settings": [
+
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Select blog (optional)"
+    },
+
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section heading",
+      "default": "New & Articles"
+    },
+
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 24,
+      "max": 60,
+      "step": 2,
+      "default": 42,
+      "label": "Heading size"
+    },
+
+    {
+      "type": "color",
+      "id": "heading_color",
+      "default": "#1d2f27",
+      "label": "Heading color"
+    },
+
+    { "type": "range", "id": "pad_top", "min": 40, "max": 200, "step": 10, "default": 120, "label": "Padding top" },
+    { "type": "range", "id": "pad_bottom", "min": 40, "max": 200, "step": 10, "default": 120, "label": "Padding bottom" },
+    { "type": "range", "id": "container_width", "min": 900, "max": 1500, "step": 50, "default": 1200, "label": "Container width" },
+    { "type": "color", "id": "bg_color", "default": "#ffffff", "label": "Background color" },
+
+    {
+      "type": "header",
+      "content": "Manual Content (used if no blog)"
+    },
+
+    { "type": "image_picker", "id": "manual_image", "label": "Main image" },
+    { "type": "text", "id": "manual_title", "label": "Main title" },
+    { "type": "textarea", "id": "manual_text", "label": "Main description" },
+    { "type": "url", "id": "manual_link", "label": "Main article link" },
+
+    { "type": "image_picker", "id": "side1_image", "label": "Side image 1" },
+    { "type": "text", "id": "side1_title", "label": "Side title 1" },
+    { "type": "url", "id": "side1_link", "label": "Side link 1" },
+
+    { "type": "image_picker", "id": "side2_image", "label": "Side image 2" },
+    { "type": "text", "id": "side2_title", "label": "Side title 2" },
+    { "type": "url", "id": "side2_link", "label": "Side link 2" }
+
+  ],
+  "presets": [
+    {
+      "name": "News & Articles"
+    }
+  ]
+}
+{% endschema %}

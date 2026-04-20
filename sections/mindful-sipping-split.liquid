@@ -1,0 +1,869 @@
+{% comment %}
+  ============================================================
+  Section: Mindful Sipping — Split Panel + Arch Image + Taste Bar
+  File: sections/mindful-sipping-split.liquid
+
+  Structure:
+    1. Two-panel split row
+       LEFT  — dark green panel: eyebrow, heading, body, 3-icon strip
+       RIGHT — cream panel: arch-clipped product/lifestyle image
+    2. Full-width Taste Profile bar
+       bracketed label + pipe-separated attribute tags
+
+  Fully schema-driven. No external dependencies.
+  ============================================================
+{% endcomment %}
+
+{%- liquid
+  assign sid = section.id
+  assign s   = section.settings
+-%}
+
+{% style %}
+/* ── Scoped CSS variables ──────────────────────────────────── */
+#shopify-section-{{ sid }} {
+  --mss-panel-left-bg:   {{ s.panel_left_bg }};
+  --mss-panel-right-bg:  {{ s.panel_right_bg }};
+  --mss-eyebrow-color:   {{ s.eyebrow_color }};
+  --mss-heading-color:   {{ s.heading_color }};
+  --mss-body-color:      {{ s.body_color }};
+  --mss-icon-color:      {{ s.icon_color }};
+  --mss-icon-label:      {{ s.icon_label_color }};
+  --mss-bar-bg:          {{ s.bar_bg }};
+  --mss-bar-bracket:     {{ s.bar_bracket_color }};
+  --mss-bar-label:       {{ s.bar_label_color }};
+  --mss-bar-tag:         {{ s.bar_tag_color }};
+  --mss-bar-pipe:        {{ s.bar_pipe_color }};
+  --mss-arch-radius:     {{ s.arch_radius }}px;
+  --mss-left-pct:        {{ s.left_panel_pct }}%;
+  --mss-pt:              {{ s.padding_top }}px;
+  --mss-pb:              {{ s.padding_bottom }}px;
+}
+
+/* ── Section shell ─────────────────────────────────────────── */
+.mss-section {
+  display: flex;
+  flex-direction: column;
+  font-family: inherit;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SPLIT ROW
+══════════════════════════════════════════════════════════════ */
+.mss-split {
+  min-height: {{ s.split_min_height }}px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  background: #1a3d2b;
+}
+.mss-split-inner
+{
+  display: flex;
+}
+
+/* ── LEFT PANEL ─────────────────────────────────────────────── */
+.mss-panel-left {
+  flex: 0 0 var(--mss-left-pct);
+  background-color: var(--mss-panel-left-bg);
+  display: flex;
+  align-items: flex-start;
+  padding: var(--mss-pt) {{ s.left_padding_x }}px var(--mss-pb);
+  box-sizing: border-box;
+}
+
+.mss-panel-left__inner {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Eyebrow */
+.mss-eyebrow {
+  font-size: {{ s.eyebrow_size }}px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mss-eyebrow-color);
+  margin: 0 0 18px;
+  display: block;
+}
+
+/* Heading */
+.mss-heading {
+  font-size: clamp(26px, 3.5vw, {{ s.heading_size }}px);
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--mss-heading-color);
+  margin: 0 0 28px;
+  letter-spacing: -0.01em;
+}
+
+/* Body */
+.mss-body {
+  font-size: {{ s.body_size }}px;
+  line-height: 1.7;
+  color: var(--mss-body-color);
+  margin: 0 0 44px;
+  max-width: 420px;
+}
+
+/* ── ICON STRIP ──────────────────────────────────────────────── */
+.mss-icons {
+  display: flex;
+  gap: {{ s.icon_gap }}px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.mss-icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 80px;
+  text-align: center;
+}
+
+/* Icon wrapper */
+.mss-icon-card__icon {
+  width: {{ s.icon_size }}px;
+  height: {{ s.icon_size }}px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mss-icon-card__icon img,
+.mss-icon-card__icon svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  color: var(--mss-icon-color);
+}
+
+/* Icon label */
+.mss-icon-card__label {
+  font-size: {{ s.icon_label_size }}px;
+  line-height: 1.35;
+  color: var(--mss-icon-label);
+  margin: 0;
+  font-weight: 400;
+}
+
+/* ── RIGHT PANEL ─────────────────────────────────────────────── */
+.mss-panel-right {
+  flex: 1 1 0;
+  background-color: var(--mss-panel-right-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--mss-pt) {{ s.right_padding_x }}px var(--mss-pb);
+  box-sizing: border-box;
+}
+
+/* Arch image frame */
+.mss-arch-frame {
+  width: 100%;
+  max-width: {{ s.arch_max_width }}px;
+  aspect-ratio: {{ s.arch_aspect_ratio }};
+  overflow: hidden;
+  border-radius: var(--mss-arch-radius) var(--mss-arch-radius) 0 0;
+  background-color: #d8d0c4;
+  position: relative;
+  border: solid 5px #d4cbb8
+}
+
+.mss-arch-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: {{ s.image_focal_x }}% {{ s.image_focal_y }}%;
+}
+
+.mss-arch-frame::after{
+  content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: calc(200px - 8px) calc(200px - 8px) 0 0;
+    border: 1px solid #d4cbb8;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.5;
+}
+
+/* Placeholder */
+.mss-arch-frame__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9e9589;
+  font-size: 14px;
+}
+
+.mss-arch-frame__placeholder svg {
+  width: 60px;
+  height: 60px;
+  opacity: 0.4;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TASTE PROFILE BAR
+══════════════════════════════════════════════════════════════ */
+.mss-taste-bar {
+  background-color: var(--mss-bar-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: {{ s.bar_padding_y }}px 24px;
+  flex-wrap: wrap;
+}
+
+/* Bracket label */
+.mss-taste-bar__bracket-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: {{ s.bar_label_size }}px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mss-bar-bracket);
+  white-space: nowrap;
+}
+
+.mss-taste-bar__bracket-label .bracket {
+  color: var(--mss-bar-bracket);
+  font-weight: 700;
+}
+
+/* Tags wrapper */
+.mss-taste-bar__tags {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+}
+
+/* Each tag */
+.mss-taste-bar__tag {
+  font-size: {{ s.bar_tag_size }}px;
+  color: var(--mss-bar-tag);
+  padding: 0 18px;
+  white-space: nowrap;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* Pipe separator — CSS-only, no extra HTML */
+.mss-taste-bar__tag + .mss-taste-bar__tag::before {
+  content: '|';
+  margin-right: 18px;
+  color: var(--mss-bar-pipe);
+  font-weight: 300;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE — Tablet (≤ 900px)
+══════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 900px) {
+  .mss-split {
+    flex-direction: column;
+    min-height: unset;
+  }
+
+  .mss-panel-left {
+    flex: none;
+    width: 100%;
+    padding: 48px 28px;
+  }
+
+  .mss-panel-right {
+    flex: none;
+    width: 100%;
+    padding: 40px 28px;
+  }
+
+  .mss-arch-frame {
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  .mss-taste-bar__tag {
+    padding: 0 10px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE — Mobile (≤ 540px)
+══════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 540px) {
+  .mss-panel-left,
+  .mss-panel-right {
+    padding: 36px 20px;
+  }
+
+  .mss-icons {
+    gap: 20px;
+  }
+
+  .mss-icon-card {
+    min-width: 68px;
+  }
+
+  .mss-taste-bar {
+    gap: 8px;
+    padding: 14px 16px;
+  }
+
+  .mss-taste-bar__tag + .mss-taste-bar__tag::before {
+    margin-right: 10px;
+  }
+}
+{% endstyle %}
+
+{% assign has_content = false %}
+
+{% if s.eyebrow != blank
+or s.heading != blank
+or s.body_text != blank
+or s.arch_image != blank
+or s.body_text_1 != blank %}
+  {% assign has_content = true %}
+{% endif %}
+
+{% for block in section.blocks %}
+  {% if block.settings.label != blank
+  or block.settings.tag_text != blank %}
+    {% assign has_content = true %}
+  {% endif %}
+{% endfor %}
+
+{% if has_content or request.design_mode %}
+<section class="mss-section" id="mss-{{ sid }}">
+
+  <!-- ══════════════════════════════════════════════════════
+       SPLIT ROW
+  ══════════════════════════════════════════════════════ -->
+  <div class="mss-split">
+<div class="tst-container">
+  <div class="mss-split-inner">
+    <!-- ── LEFT dark panel ─────────────────────────────── -->
+    <div class="mss-panel-left">
+      <div class="mss-panel-left__inner">
+
+        {%- if s.eyebrow != blank -%}
+          <span class="mss-eyebrow">{{ s.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        {%- if s.heading != blank -%}
+          <h2 class="mss-heading">{{ s.heading | escape }}</h2>
+        {%- endif -%}
+
+       {%- if s.body_text != blank -%}
+  <div class="mss-body">{{ s.body_text }}</div>
+{%- endif -%}
+
+        <!-- Icon strip — icon_card blocks -->
+        {%- assign icon_blocks = section.blocks | where: 'type', 'icon_card' -%}
+        {%- if icon_blocks.size > 0 -%}
+          <div class="mss-icons">
+            {%- for block in icon_blocks -%}
+              <div class="mss-icon-card" {{ block.shopify_attributes }}>
+                <div class="mss-icon-card__icon">
+                  {%- if block.settings.icon_image != blank -%}
+                    <img
+                      src="{{ block.settings.icon_image | image_url: width: 120 }}"
+                      alt="{{ block.settings.icon_image.alt | default: block.settings.label | escape }}"
+                      width="{{ s.icon_size }}"
+                      height="{{ s.icon_size }}"
+                      loading="lazy"
+                    >
+                  {%- else -%}
+                    {%- comment -%}
+                      Fallback SVG: tea cup + steam. Replace via image picker.
+                    {%- endcomment -%}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" fill="none"
+                         stroke="{{ s.icon_color }}" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 10 Q20 6 18 2"/>
+                      <path d="M28 10 Q30 6 28 2"/>
+                      <path d="M10 18h28l-3 20H13L10 18z"/>
+                      <line x1="7" y1="42" x2="41" y2="42"/>
+                      <path d="M38 22 Q46 22 46 28 Q46 34 38 34"/>
+                    </svg>
+                  {%- endif -%}
+                </div>
+                {%- if block.settings.label != blank -%}
+                  <p class="mss-icon-card__label">{{ block.settings.label | escape }}</p>
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+        </div>
+      </div>
+    
+    <!-- /LEFT panel -->
+
+    <!-- ── RIGHT cream panel ───────────────────────────── -->
+    <div class="mss-panel-right">
+      <div class="mss-arch-frame">
+        {%- if s.arch_image != blank -%}
+          <img
+            src="{{ s.arch_image | image_url: width: 800 }}"
+            srcset="
+              {{ s.arch_image | image_url: width: 400 }} 400w,
+              {{ s.arch_image | image_url: width: 600 }} 600w,
+              {{ s.arch_image | image_url: width: 800 }} 800w
+            "
+            sizes="(max-width: 900px) 80vw, 40vw"
+            alt="{{ s.arch_image.alt | default: s.heading | escape }}"
+            width="{{ s.arch_image.width }}"
+            height="{{ s.arch_image.height }}"
+            loading="lazy"
+          >
+        {%- else -%}
+          <div class="mss-arch-frame__placeholder">
+            {{ 'image' | placeholder_svg_tag }}
+          </div>
+        {%- endif -%}
+      </div>
+      </div>
+    </div>
+    <!-- /RIGHT panel -->
+</div>
+  </div><!-- /mss-split -->
+
+  <!-- ══════════════════════════════════════════════════════
+       TASTE PROFILE BAR
+  ══════════════════════════════════════════════════════ -->
+  {%- assign taste_blocks = section.blocks | where: 'type', 'taste_tag' -%}
+  {%- if s.bar_label != blank or taste_blocks.size > 0 -%}
+    <div class="mss-taste-bar" role="complementary" aria-label="Taste profile">
+
+      {%- if s.bar_label != blank -%}
+        <span class="mss-taste-bar__bracket-label">
+          <span class="bracket">[</span>
+          {{ s.bar_label | escape }}
+          <span class="bracket">]</span>
+        </span>
+      {%- endif -%}
+
+      {%- if s.body_text_1 != blank -%}
+        <div class="mss-taste-bar__tags">
+          {{ s.body_text_1 }}
+        </div>
+      {%- endif -%}
+
+      {%- if taste_blocks.size > 0 -%}
+        <div class="mss-taste-bar__tags">
+          {%- for block in taste_blocks -%}
+            {%- if block.settings.tag_text != blank -%}
+              <span class="mss-taste-bar__tag" {{ block.shopify_attributes }}>
+                {{- block.settings.tag_text | escape -}}
+              </span>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+    </div>
+    
+  {%- endif -%}
+
+</section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Mindful Sipping Split",
+  "tag": "section",
+  "class": "section-mindful-sipping",
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "🎨 Panel Colors"
+    },
+    {
+      "type": "color",
+      "id": "panel_left_bg",
+      "label": "Left panel background",
+      "default": "#1a3d2b"
+    },
+    {
+      "type": "color",
+      "id": "panel_right_bg",
+      "label": "Right panel background",
+      "default": "#f0ebe0"
+    },
+
+    {
+      "type": "header",
+      "content": "📐 Layout"
+    },
+    {
+      "type": "range",
+      "id": "left_panel_pct",
+      "label": "Left panel width (%)",
+      "min": 40,
+      "max": 65,
+      "step": 1,
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "split_min_height",
+      "label": "Split row min height (px)",
+      "min": 300,
+      "max": 800,
+      "step": 10,
+      "default": 500
+    },
+    {
+      "type": "range",
+      "id": "left_padding_x",
+      "label": "Left panel horizontal padding (px)",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "right_padding_x",
+      "label": "Right panel horizontal padding (px)",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Panel padding top (px)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Panel padding bottom (px)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 64
+    },
+
+    {
+      "type": "header",
+      "content": "✏️ Left Panel Content"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow color",
+      "default": "#c9a84c"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#e8dfc8"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body text color",
+      "default": "#c9c0ad"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow font size (px)",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading font size (px)",
+      "min": 24,
+      "max": 68,
+      "step": 2,
+      "default": 46
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body font size (px)",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "Mindful Sipping"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Tea and Caffeine \u2013 A Balanced Herbal Option"
+    },
+    {
+      "type": "richtext",
+      "id": "body_text",
+      "label": "Body text",
+      "default": "<p>For individuals seeking a naturally mild alternative, our Mint Tea offers a steady experience without the intensity of traditional caffeinated drinks.</p>"
+    },
+
+    {
+      "type": "header",
+      "content": "🔲 Icon Strip"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon stroke / fill color",
+      "default": "#c9a84c"
+    },
+    {
+      "type": "color",
+      "id": "icon_label_color",
+      "label": "Icon label color",
+      "default": "#c9c0ad"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size (px)",
+      "min": 40,
+      "max": 100,
+      "step": 4,
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "icon_label_size",
+      "label": "Icon label font size (px)",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "icon_gap",
+      "label": "Gap between icons (px)",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "default": 40
+    },
+
+    {
+      "type": "header",
+      "content": "🖼️ Arch Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "arch_image",
+      "label": "Arch image"
+    },
+    {
+      "type": "range",
+      "id": "arch_max_width",
+      "label": "Arch image max width (px)",
+      "min": 200,
+      "max": 600,
+      "step": 10,
+      "default": 420
+    },
+    {
+      "type": "text",
+      "id": "arch_aspect_ratio",
+      "label": "Arch aspect ratio (W / H)",
+      "default": "3 / 4",
+      "info": "e.g. 3 / 4 for portrait, 1 / 1 for square, 4 / 3 for landscape"
+    },
+    {
+      "type": "range",
+      "id": "arch_radius",
+      "label": "Arch top radius (px)",
+      "min": 60,
+      "max": 400,
+      "step": 10,
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "arch_bottom_radius",
+      "label": "Arch bottom radius (px)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "image_focal_x",
+      "label": "Image focal point X (%)",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "image_focal_y",
+      "label": "Image focal point Y (%)",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 50
+    },
+
+    {
+      "type": "header",
+      "content": "🍵 Taste Profile Bar"
+    },
+    {
+      "type": "color",
+      "id": "bar_bg",
+      "label": "Bar background",
+      "default": "#132d1f"
+    },
+    {
+      "type": "color",
+      "id": "bar_bracket_color",
+      "label": "Bracket & label color",
+      "default": "#c9a84c"
+    },
+    {
+      "type": "color",
+      "id": "bar_label_color",
+      "label": "Label text color",
+      "default": "#c9a84c"
+    },
+    {
+      "type": "color",
+      "id": "bar_tag_color",
+      "label": "Tag text color",
+      "default": "#e8dfc8"
+    },
+    {
+      "type": "color",
+      "id": "bar_pipe_color",
+      "label": "Pipe separator color",
+      "default": "#3e6b4f"
+    },
+    {
+      "type": "text",
+      "id": "bar_label",
+      "label": "Bar label (inside brackets)",
+      "default": "Taste Profile:"
+    },
+    {
+      "type": "richtext",
+      "id": "body_text_1",
+      "label": "Body paragraph 1",
+      "default": "<p>Add Content Here</p>"
+    },
+    {
+      "type": "range",
+      "id": "bar_label_size",
+      "label": "Label font size (px)",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "bar_tag_size",
+      "label": "Tag font size (px)",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "bar_padding_y",
+      "label": "Bar vertical padding (px)",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "default": 20
+    }
+
+  ],
+
+  "blocks": [
+    {
+      "type": "icon_card",
+      "name": "Icon Card",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Icon image (SVG or transparent PNG)"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Icon label",
+          "default": "Evening Routines"
+        }
+      ]
+    },
+    {
+      "type": "taste_tag",
+      "name": "Taste Tag",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "text",
+          "id": "tag_text",
+          "label": "Tag text",
+          "default": "Smooth Foundation"
+        }
+      ]
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "Mindful Sipping Split",
+      "blocks": [
+        { "type": "icon_card", "settings": { "label": "Evening Routines" } },
+        { "type": "icon_card", "settings": { "label": "Balanced Daily" } },
+        { "type": "icon_card", "settings": { "label": "Caffeine Moderation" } },
+        { "type": "taste_tag", "settings": { "tag_text": "Smooth Foundation" } },
+        { "type": "taste_tag", "settings": { "tag_text": "Aroma" } },
+        { "type": "taste_tag", "settings": { "tag_text": "Cooling Character" } }
+      ]
+    }
+  ],
+
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

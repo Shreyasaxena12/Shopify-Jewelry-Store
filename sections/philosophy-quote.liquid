@@ -1,0 +1,224 @@
+{% liquid
+  assign sid = section.id
+%}
+
+<section id="philosophy-{{ sid }}" class="philosophy-section {{ section.settings.custom_class }}">
+
+  {% if section.settings.bg_image != blank %}
+    <style>
+      #philosophy-{{ sid }}{
+        background-image:url({{ section.settings.bg_image | image_url: width: 2000 }});
+        background-size:cover;
+        background-position:center;
+        background-repeat:no-repeat;
+      }
+    </style>
+  {% endif %}
+
+  {% if section.settings.overlay_enable %}
+    <div class="ph-overlay"></div>
+  {% endif %}
+
+  <div class="container">
+    <div class="ph-content">
+
+      {% if section.settings.heading != blank %}
+        <div class="ph-heading">
+          {{ section.settings.heading }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.quote_line != blank %}
+        <div class="ph-quote">
+          {{ section.settings.quote_line }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.transliteration != blank %}
+        <div class="ph-translit">
+          {{ section.settings.transliteration }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.meaning != blank %}
+        <div class="ph-meaning">
+          {{ section.settings.meaning }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.show_divider %}
+        <div class="ph-divider"></div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+<style>
+
+#philosophy-{{ sid }}{
+  position:relative;
+  padding:{{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+  background-color:{{ section.settings.bg_color }};
+  text-align:{{ section.settings.text_align }};
+  overflow:hidden;
+}
+
+#philosophy-{{ sid }} .ph-overlay{
+  position:absolute;
+  inset:0;
+  background:{{ section.settings.overlay_color }};
+  opacity:{{ section.settings.overlay_opacity | divided_by: 100.0 }};
+  z-index:1;
+}
+
+#philosophy-{{ sid }} .ph-content{
+  position:relative;
+  z-index:2;
+  max-width:{{ section.settings.content_width }}px;
+  margin:0 auto;
+}
+
+/* Heading */
+#philosophy-{{ sid }} .ph-heading{
+  font-size:{{ section.settings.heading_size }}px;
+  font-weight:{{ section.settings.heading_weight }};
+  color:{{ section.settings.heading_color }};
+  line-height:{{ section.settings.heading_line }}px;
+  margin-bottom:0px;
+}
+
+#philosophy-{{ sid }} .ph-heading p{
+    margin-bottom: 0;
+}
+
+/* Quote */
+#philosophy-{{ sid }} .ph-quote{
+  font-size:{{ section.settings.quote_size }}px;
+  font-weight:{{ section.settings.quote_weight }};
+  color:{{ section.settings.quote_color }};
+  line-height:{{ section.settings.quote_line_height }}px;
+  letter-spacing:{{ section.settings.quote_spacing }}px;
+  margin-bottom:0px;
+}
+
+#philosophy-{{ sid }} .ph-quote p{
+    margin-bottom: 0;
+}
+
+/* Transliteration */
+#philosophy-{{ sid }} .ph-translit{
+  font-size:{{ section.settings.translit_size }}px;
+  font-weight:{{ section.settings.translit_weight }};
+  color:{{ section.settings.translit_color }};
+  line-height:{{ section.settings.translit_line }}px;
+  margin-bottom:0px;
+}
+#philosophy-{{ sid }} .ph-translit p {
+  margin-bottom:0px;
+}
+
+/* Meaning */
+#philosophy-{{ sid }} .ph-meaning{
+  font-size:{{ section.settings.meaning_size }}px;
+  font-weight:{{ section.settings.meaning_weight }};
+  color:{{ section.settings.meaning_color }};
+  line-height:{{ section.settings.meaning_line }}px;
+  margin-top:38px;
+}
+
+/* Divider */
+#philosophy-{{ sid }} .ph-divider{
+  width:{{ section.settings.divider_width }}px;
+  height:{{ section.settings.divider_height }}px;
+  background:{{ section.settings.divider_color }};
+  margin:30px auto 0;
+}
+
+@media(max-width:768px){
+
+  #philosophy-{{ sid }} .ph-heading{
+    font-size:{{ section.settings.heading_size_mobile }}px;
+  }
+
+  #philosophy-{{ sid }} .ph-quote{
+    font-size:{{ section.settings.quote_size_mobile }}px;
+  }
+
+  #philosophy-{{ sid }} .ph-meaning{
+    font-size:{{ section.settings.meaning_size_mobile }}px;
+  }
+
+}
+
+</style>
+
+{% schema %}
+{
+  "name": "Philosophy Quote",
+  "settings": [
+
+    { "type": "text", "id": "custom_class", "label": "Custom Class" },
+
+    { "type": "color", "id": "bg_color", "label": "Background Color", "default": "#f8f5ef" },
+    { "type": "image_picker", "id": "bg_image", "label": "Background Image" },
+
+    { "type": "checkbox", "id": "overlay_enable", "label": "Enable Overlay", "default": false },
+    { "type": "color", "id": "overlay_color", "label": "Overlay Color", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "min": 0, "max": 100, "step": 5, "default": 30, "label": "Overlay Opacity" },
+
+    { "type": "range", "id": "padding_top", "min": 0, "max": 200, "step": 10, "default": 80, "label": "Padding Top" },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 200, "step": 10, "default": 80, "label": "Padding Bottom" },
+
+    { "type": "select", "id": "text_align", "label": "Text Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+
+    { "type": "range", "id": "content_width", "min": 400, "max": 1200, "step": 50, "default": 900, "label": "Content Max Width" },
+
+    { "type": "richtext", "id": "heading", "label": "Heading" },
+    { "type": "range", "id": "heading_size", "min": 14, "max": 80, "step": 2, "default": 28, "label": "Heading Size" },
+    { "type": "range", "id": "heading_size_mobile", "min": 14, "max": 50, "step": 2, "default": 22, "label": "Heading Size Mobile" },
+    { "type": "color", "id": "heading_color", "label": "Heading Color", "default": "#b89a4f" },
+    { "type": "range", "id": "heading_weight", "min": 300, "max": 900, "step": 100, "default": 500, "label": "Heading Weight" },
+    { "type": "range", "id": "heading_line", "min": 20, "max": 100, "step": 2, "default": 36, "label": "Heading Line Height" },
+
+    { "type": "richtext", "id": "quote_line", "label": "Sanskrit Quote" },
+    { "type": "range", "id": "quote_size", "min": 18, "max": 90, "step": 2, "default": 32, "label": "Quote Size" },
+    { "type": "range", "id": "quote_size_mobile", "min": 16, "max": 60, "step": 2, "default": 24, "label": "Quote Size Mobile" },
+    { "type": "color", "id": "quote_color", "label": "Quote Color", "default": "#b89a4f" },
+    { "type": "range", "id": "quote_weight", "min": 300, "max": 900, "step": 100, "default": 500, "label": "Quote Weight" },
+    { "type": "range", "id": "quote_line_height", "min": 20, "max": 120, "step": 2, "default": 40, "label": "Quote Line Height" },
+    { "type": "range", "id": "quote_spacing", "min": 0, "max": 10, "step": 1, "default": 0, "label": "Quote Letter Spacing" },
+
+    { "type": "richtext", "id": "transliteration", "label": "Transliteration" },
+    { "type": "range", "id": "translit_size", "min": 14, "max": 50, "step": 2, "default": 20, "label": "Transliteration Size" },
+    { "type": "color", "id": "translit_color", "label": "Transliteration Color", "default": "#b89a4f" },
+    { "type": "range", "id": "translit_weight", "min": 300, "max": 900, "step": 100, "default": 400, "label": "Transliteration Weight" },
+    { "type": "range", "id": "translit_line", "min": 18, "max": 80, "step": 2, "default": 28, "label": "Transliteration Line Height" },
+
+    { "type": "richtext", "id": "meaning", "label": "Meaning Text" },
+    { "type": "range", "id": "meaning_size", "min": 14, "max": 50, "step": 2, "default": 18, "label": "Meaning Size" },
+    { "type": "range", "id": "meaning_size_mobile", "min": 14, "max": 40, "step": 2, "default": 16, "label": "Meaning Size Mobile" },
+    { "type": "color", "id": "meaning_color", "label": "Meaning Color", "default": "#8c7a50" },
+    { "type": "range", "id": "meaning_weight", "min": 300, "max": 900, "step": 100, "default": 400, "label": "Meaning Weight" },
+    { "type": "range", "id": "meaning_line", "min": 18, "max": 80, "step": 2, "default": 28, "label": "Meaning Line Height" },
+
+    { "type": "checkbox", "id": "show_divider", "label": "Show Divider", "default": false },
+    { "type": "range", "id": "divider_width", "min": 20, "max": 300, "step": 10, "default": 120, "label": "Divider Width" },
+    { "type": "range", "id": "divider_height", "min": 1, "max": 10, "step": 1, "default": 2, "label": "Divider Height" },
+    { "type": "color", "id": "divider_color", "label": "Divider Color", "default": "#b89a4f" }
+
+  ],
+  "presets": [
+    {
+      "name": "Philosophy Quote"
+    }
+  ]
+}
+{% endschema %}

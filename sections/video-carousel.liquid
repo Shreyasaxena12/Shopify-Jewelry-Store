@@ -1,0 +1,1108 @@
+{% comment %}
+  ============================================================
+  Section: Video Testimonials Carousel
+  File:    /sections/video-testimonials-carousel.liquid
+  Purpose: Horizontal-video carousel where the center card
+           is always the active/playing video. Clicking any
+           side card brings it to center. Side cards are
+           decorative only (no controls, no sound).
+  Fix v2:  • Carousel starts on the middle block (not first)
+           • Track height is locked to prevent page-jump CLS
+  v3:      • Vimeo URLs now supported alongside direct MP4s.
+             Paste any vimeo.com link into the Video URL field
+             and the Vimeo Player API handles playback.
+  ============================================================
+{% endcomment %}
+
+{%- comment -%} Parse aspect ratio into two numbers for CSS calc() {%- endcomment -%}
+{%- assign _ar        = section.settings.video_aspect_ratio | split: ':' -%}
+{%- assign _ar_w      = _ar[0] -%}
+{%- assign _ar_h      = _ar[1] -%}
+{%- comment -%}
+  Track locked height = center_width * (ar_h / ar_w).
+  We pre-compute in Liquid because CSS calc() can't do (var/var)*px cleanly
+  across all themes without a known px anchor.
+  Desktop:  center_width px
+  Tablet:   center_width * 0.78
+  Mobile:   center_width * 0.58
+{%- endcomment -%}
+{%- assign _track_h_desk   = section.settings.center_width | times: _ar_h | divided_by: _ar_w -%}
+{%- assign _track_h_tablet = section.settings.center_width | times: 0.78 | round | times: _ar_h | divided_by: _ar_w -%}
+{%- assign _track_h_mobile = section.settings.center_width | times: 0.58 | round | times: _ar_h | divided_by: _ar_w -%}
+
+{% style %}
+  /* ── Root Variables ─────────────────────────────────────── */
+  #shopify-section-{{ section.id }} {
+    --vtc-bg:           {{ section.settings.bg_color }};
+    --vtc-heading:      {{ section.settings.heading_color }};
+    --vtc-subtext:      {{ section.settings.subtext_color }};
+    --vtc-radius:       {{ section.settings.card_radius }}px;
+    --vtc-gap:          {{ section.settings.card_gap }}px;
+    --vtc-pt:           {{ section.settings.padding_top }}px;
+    --vtc-pb:           {{ section.settings.padding_bottom }}px;
+    --vtc-arrow-color:  {{ section.settings.arrow_color }};
+    --vtc-dot-inactive: {{ section.settings.dot_inactive_color }};
+    --vtc-dot-active:   {{ section.settings.dot_active_color }};
+    /* Card widths — desktop */
+    --w-center:   {{ section.settings.center_width }}px;
+    --w-near:     {{ section.settings.near_width }}px;
+    --w-far:      {{ section.settings.far_width }}px;
+    /* FIX #2 — locked track height prevents CLS on card switch */
+    --vtc-track-h: {{ _track_h_desk }}px;
+  }
+
+  /* ── Section Shell ──────────────────────────────────────── */
+  .vtc {
+    background-color: var(--vtc-bg);
+    padding-top:    var(--vtc-pt);
+    padding-bottom: var(--vtc-pb);
+    overflow: hidden;
+  }
+
+  /* ── Header ─────────────────────────────────────────────── */
+  .vtc__header {
+    text-align: center;
+    padding: 0 20px;
+    margin-bottom: 40px;
+  }
+
+  .vtc__heading {
+    font-size: clamp(26px, 3.5vw, 46px);
+    font-weight: 700;
+    color: var(--vtc-heading);
+    margin: 0 0 10px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .vtc__subtext {
+    font-size: clamp(14px, 1.4vw, 17px);
+    color: var(--vtc-subtext);
+    margin: 0;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* ── Carousel Wrapper ───────────────────────────────────── */
+  .vtc__wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Track ──────────────────────────────────────────────── */
+  .vtc__track {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--vtc-gap);
+    /*
+      FIX #2 — height is PRE-LOCKED to the tallest card's height.
+      The track never resizes when the active card changes, which
+      eliminates the CLS / page-jump entirely. 60px is vertical
+      breathing room so box-shadows are never clipped.
+    */
+    height: calc(var(--vtc-track-h) + 60px);
+    padding: 0;
+    width: 100%;
+    overflow: visible;
+  }
+
+  /* ── Card Base ──────────────────────────────────────────── */
+  .vtc__card {
+    /* CHANGED v3: explicit relative so both the overlay AND the
+       Vimeo iframe wrapper position themselves correctly. */
+    position: relative;
+    border-radius: var(--vtc-radius);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #111;
+    cursor: pointer;
+    /* Smooth all size/opacity transitions */
+    transition:
+      width      0.55s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity    0.55s cubic-bezier(0.4, 0, 0.2, 1),
+      filter     0.55s cubic-bezier(0.4, 0, 0.2, 1),
+      transform  0.55s cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── Card: CENTER (position = 0) ────────────────────────── */
+  .vtc__card[data-pos="0"] {
+    width: var(--w-center);
+    opacity: 1;
+    filter: brightness(1);
+    transform: scale(1);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+    cursor: default;
+    z-index: 5;
+  }
+
+  /* ── Card: ±1 (adjacent) ────────────────────────────────── */
+  .vtc__card[data-pos="1"],
+  .vtc__card[data-pos="-1"] {
+    width: var(--w-near);
+    opacity: 0.82;
+    filter: brightness(0.82);
+    transform: scale(0.97);
+    z-index: 4;
+  }
+
+  /* ── Card: ±2 (outer) ───────────────────────────────────── */
+  .vtc__card[data-pos="2"],
+  .vtc__card[data-pos="-2"] {
+    width: var(--w-far);
+    opacity: 0.5;
+    filter: brightness(0.65);
+    transform: scale(0.93);
+    z-index: 3;
+  }
+
+  /* ── Card: hidden (|pos| > 2) ───────────────────────────── */
+  .vtc__card--hidden {
+    width: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  /* ── Card enforces aspect-ratio so height never reflows ─── */
+  .vtc__card {
+    /*
+      FIX #2 — aspect-ratio bakes the video shape into the card.
+      Width drives size; height is always width * (h/w ratio).
+      Because the track height is already locked above, switching
+      active cards only changes width (smooth CSS transition) and
+      never causes a reflow.
+    */
+    aspect-ratio: {{ _ar_w }} / {{ _ar_h }};
+  }
+
+  /* ── Native <video> element ─────────────────────────────── */
+  .vtc__card video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  /* ── CHANGED v3: Vimeo wrapper fills the card exactly ───── */
+  /*
+    The Vimeo Player SDK injects an <iframe> inside .vtc__vimeo-wrap.
+    We stretch the wrap to cover the full card, then let the iframe
+    fill it. pointer-events on the wrap are managed by JS so that
+    side-card clicks still bubble to the card click handler.
+  */
+  .vtc__vimeo-wrap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none; /* JS re-enables on active card only */
+  }
+
+  .vtc__vimeo-wrap iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /*
+      Scale the iframe to 110% so Vimeo's own UI chrome (progress
+      bar flicker on hover) is safely outside the visible area.
+    */
+    width: 110%;
+    height: 110%;
+    transform: translate(-50%, -50%);
+    border: none;
+    display: block;
+  }
+
+  /* ── Vimeo poster — shown until player is ready ─────────── */
+  .vtc__vimeo-poster {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    transition: opacity 0.4s ease;
+  }
+  /* JS adds .is-playing to the card once Vimeo fires 'play' */
+  .vtc__card.is-playing .vtc__vimeo-poster {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Fallback poster image (native video) */
+  .vtc__card img.vtc__poster {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  /* ── Gradient overlay ───────────────────────────────────── */
+  .vtc__overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 56px 16px 16px;
+    background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 100%);
+    color: #fff;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    z-index: 2; /* above Vimeo poster */
+  }
+
+  /* Hide overlay text on far cards */
+  .vtc__card[data-pos="2"]  .vtc__overlay,
+  .vtc__card[data-pos="-2"] .vtc__overlay {
+    opacity: 0;
+  }
+
+  .vtc__caption {
+    font-size: clamp(13px, 1.1vw, 16px);
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .vtc__speaker {
+    font-size: clamp(10px, 0.85vw, 12px);
+    opacity: 0.88;
+    margin: 0;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  /* ── Mute Button (center card only) ────────────────────── */
+  .vtc__mute {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.48);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    z-index: 10;
+    transition: background 0.2s ease, transform 0.15s ease;
+    pointer-events: auto;
+  }
+
+  .vtc__mute:hover {
+    background: rgba(0, 0, 0, 0.72);
+    transform: scale(1.08);
+  }
+
+  .vtc__mute svg {
+    width: 15px;
+    height: 15px;
+    stroke: #fff;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: block;
+  }
+
+  /* Hide mute on non-center cards */
+  .vtc__card:not([data-pos="0"]) .vtc__mute {
+    display: none !important;
+  }
+
+  /* ── Arrow Buttons ──────────────────────────────────────── */
+  .vtc__arrows {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+
+  .vtc__arrow {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1.5px solid rgba(0,0,0,0.18);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--vtc-arrow-color);
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  }
+
+  .vtc__arrow:hover {
+    background: rgba(0,0,0,0.06);
+    border-color: rgba(0,0,0,0.35);
+    transform: scale(1.05);
+  }
+
+  .vtc__arrow svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── Dot Indicators ─────────────────────────────────────── */
+  .vtc__dots {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 14px;
+  }
+
+  .vtc__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--vtc-dot-inactive);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.3s ease, width 0.3s ease;
+  }
+
+  .vtc__dot.is-active {
+    background: var(--vtc-dot-active);
+    transform: scale(1.25);
+    width: 22px;
+    border-radius: 4px;
+  }
+
+  /* ── Responsive ─────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    #shopify-section-{{ section.id }} {
+      --w-center:      {{ section.settings.center_width | times: 0.78 | round }}px;
+      --w-near:        {{ section.settings.near_width   | times: 0.78 | round }}px;
+      --w-far:         {{ section.settings.far_width    | times: 0.78 | round }}px;
+      /* FIX #2 — recalculate locked track height at tablet breakpoint */
+      --vtc-track-h:   {{ _track_h_tablet }}px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    #shopify-section-{{ section.id }} {
+      --w-center:    {{ section.settings.center_width | times: 0.58 | round }}px;
+      --w-near:      {{ section.settings.near_width   | times: 0.55 | round }}px;
+      --w-far:       {{ section.settings.far_width    | times: 0.50 | round }}px;
+      --vtc-gap:     10px;
+      /* FIX #2 — recalculate locked track height at mobile breakpoint */
+      --vtc-track-h: {{ _track_h_mobile }}px;
+    }
+
+    /* On very small screens, hide the ±2 cards to reduce clutter */
+    .vtc__card[data-pos="2"],
+    .vtc__card[data-pos="-2"] {
+      display: none;
+    }
+  }
+{% endstyle %}
+
+{%- comment -%} ── Markup ─────────────────────────────────────────── {%- endcomment -%}
+<div class="vtc" id="vtc-{{ section.id }}">
+
+  {%- comment -%} Header {%- endcomment -%}
+  <div class="vtc__header">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="vtc__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subtext != blank -%}
+      <p class="vtc__subtext">{{ section.settings.subtext | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Carousel {%- endcomment -%}
+  <div class="vtc__wrapper">
+
+    {%- comment -%} Track {%- endcomment -%}
+    <div class="vtc__track" id="vtc-track-{{ section.id }}">
+      {%- for block in section.blocks -%}
+
+        {%- comment -%}
+          CHANGED v3 — Detect Vimeo URL in Liquid so we can
+          store it in a data attribute and skip the <video> tag.
+          Supported formats:
+            https://vimeo.com/123456789
+            https://vimeo.com/channels/*/123456789
+            https://player.vimeo.com/video/123456789
+        {%- endcomment -%}
+        {%- assign _vurl_lower = block.settings.video_url | downcase -%}
+        {%- assign _is_vimeo   = false -%}
+        {%- if _vurl_lower contains 'vimeo.com' -%}
+          {%- assign _is_vimeo = true -%}
+        {%- endif -%}
+
+        <div
+          class="vtc__card"
+          data-index="{{ forloop.index0 }}"
+          data-pos=""
+          {%- if _is_vimeo -%}
+            data-vimeo-url="{{ block.settings.video_url | escape }}"
+          {%- endif -%}
+          {{ block.shopify_attributes }}
+        >
+
+          {%- comment -%}
+            CHANGED v3 — Branch on video type:
+            • Vimeo  → render an empty .vtc__vimeo-wrap div.
+                       JS will inject the Vimeo Player iframe into it.
+                       Optional poster sits on top and fades out on play.
+            • MP4    → native <video> element (unchanged)
+            • No URL → poster-only fallback (unchanged)
+          {%- endcomment -%}
+          {%- if block.settings.video_url != blank -%}
+            {%- if _is_vimeo -%}
+              {%- comment -%} Vimeo: placeholder div for SDK iframe injection {%- endcomment -%}
+              <div class="vtc__vimeo-wrap"></div>
+              {%- comment -%} Optional poster shown while player loads, fades on play {%- endcomment -%}
+              {%- if block.settings.poster_image != blank -%}
+                <img
+                  class="vtc__vimeo-poster"
+                  src="{{ block.settings.poster_image | image_url: width: 1200 }}"
+                  alt="{{ block.settings.speaker_name | default: 'Testimonial' | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.poster_image.width }}"
+                  height="{{ block.settings.poster_image.height }}"
+                >
+              {%- endif -%}
+            {%- else -%}
+              {%- comment -%} Native MP4 (original behaviour) {%- endcomment -%}
+              <video
+                src="{{ block.settings.video_url }}"
+                loop
+                muted
+                playsinline
+                preload="metadata"
+                {%- if block.settings.poster_image != blank -%}
+                  poster="{{ block.settings.poster_image | image_url: width: 1200 }}"
+                {%- endif -%}
+              ></video>
+            {%- endif -%}
+          {%- elsif block.settings.poster_image != blank -%}
+            {%- comment -%} Fallback: poster only (no video URL set yet) {%- endcomment -%}
+            <img
+              class="vtc__poster"
+              src="{{ block.settings.poster_image | image_url: width: 1200 }}"
+              alt="{{ block.settings.speaker_name | default: 'Testimonial' | escape }}"
+              loading="lazy"
+              width="{{ block.settings.poster_image.width }}"
+              height="{{ block.settings.poster_image.height }}"
+            >
+          {%- endif -%}
+
+          {%- comment -%} Text Overlay {%- endcomment -%}
+          <div class="vtc__overlay">
+            {%- if block.settings.caption != blank -%}
+              <p class="vtc__caption">{{ block.settings.caption | escape }}</p>
+            {%- endif -%}
+            {%- if block.settings.speaker_name != blank or block.settings.speaker_title != blank -%}
+              <p class="vtc__speaker">
+                {{- block.settings.speaker_name | escape -}}
+                {%- if block.settings.speaker_name != blank and block.settings.speaker_title != blank -%}
+                  &nbsp;/&nbsp;
+                {%- endif -%}
+                {{- block.settings.speaker_title | escape -}}
+              </p>
+            {%- endif -%}
+          </div>
+
+          {%- comment -%} Mute / Unmute toggle (shown only on active card via JS) {%- endcomment -%}
+          <button class="vtc__mute" aria-label="Toggle mute" type="button">
+            {%- comment -%} Muted icon (default state) {%- endcomment -%}
+            <svg class="vtc__icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            {%- comment -%} Unmuted icon (hidden until toggled) {%- endcomment -%}
+            <svg class="vtc__icon-sound" viewBox="0 0 24 24" aria-hidden="true" style="display:none">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </button>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- comment -%} Arrow + Dot controls {%- endcomment -%}
+    <div class="vtc__arrows">
+      <button class="vtc__arrow vtc__arrow--prev" aria-label="Previous video" type="button">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button class="vtc__arrow vtc__arrow--next" aria-label="Next video" type="button">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+
+    <div class="vtc__dots" id="vtc-dots-{{ section.id }}" role="tablist" aria-label="Testimonial navigation">
+      {%- for block in section.blocks -%}
+        <button
+          class="vtc__dot"
+          data-index="{{ forloop.index0 }}"
+          role="tab"
+          aria-label="Go to testimonial {{ forloop.index }}"
+          type="button"
+        ></button>
+      {%- endfor -%}
+    </div>
+
+  </div>{%- comment -%}/.vtc__wrapper{%- endcomment -%}
+</div>{%- comment -%}/.vtc{%- endcomment -%}
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Init ──────────────────────────────────────────────── */
+  var sectionEl  = document.getElementById('vtc-{{ section.id }}');
+  if (!sectionEl) return;
+
+  var track      = document.getElementById('vtc-track-{{ section.id }}');
+  var dotsWrap   = document.getElementById('vtc-dots-{{ section.id }}');
+  var cards      = Array.prototype.slice.call(track.querySelectorAll('.vtc__card'));
+  var dots       = dotsWrap ? Array.prototype.slice.call(dotsWrap.querySelectorAll('.vtc__dot')) : [];
+  var prevBtn    = sectionEl.querySelector('.vtc__arrow--prev');
+  var nextBtn    = sectionEl.querySelector('.vtc__arrow--next');
+
+  /*
+    FIX #1 — start on the MIDDLE block so the carousel is symmetric
+    on first load. With 5 blocks this means index 2 is center
+    (indices 0,1 on left; 3,4 on right). Wraps correctly with modulo.
+  */
+  var activeIndex = Math.floor(cards.length / 2);
+  var isMuted     = true;   /* center video starts muted (autoplay policy) */
+
+  /* ── CHANGED v3: Vimeo Player map ─────────────────────────
+     vimeoPlayers[i] = Vimeo.Player instance for card index i.
+     Built after the SDK loads; null/undefined = native video card.
+  ─────────────────────────────────────────────────────────── */
+  var vimeoPlayers    = {};
+  var vimeoSDKReady   = false;
+  var vimeoSDKLoading = false;
+
+  /**
+   * Check whether any card in this section uses Vimeo.
+   * If none do, we never load the SDK.
+   */
+  function hasVimeoCards () {
+    return cards.some(function (card) {
+      return !!card.getAttribute('data-vimeo-url');
+    });
+  }
+
+  /**
+   * Lazily load the Vimeo Player SDK, then call back.
+   * Safe to call multiple times — only injects the script once.
+   */
+  function loadVimeoSDK (callback) {
+    if (vimeoSDKReady) { callback(); return; }
+
+    /* Avoid injecting the script twice if called rapidly */
+    if (!vimeoSDKLoading) {
+      vimeoSDKLoading = true;
+      var script  = document.createElement('script');
+      script.src  = 'https://player.vimeo.com/api/player.js';
+      script.async = true;
+      script.onload = function () {
+        vimeoSDKReady = true;
+        callback();
+      };
+      document.head.appendChild(script);
+    } else {
+      /* Poll until the previous load finishes */
+      var poll = setInterval(function () {
+        if (vimeoSDKReady) { clearInterval(poll); callback(); }
+      }, 50);
+    }
+  }
+
+  /**
+   * Create Vimeo.Player instances for all Vimeo cards.
+   * Called once, right after the SDK is available.
+   */
+  function initVimeoPlayers () {
+    cards.forEach(function (card, i) {
+      var vimeoUrl = card.getAttribute('data-vimeo-url');
+      if (!vimeoUrl) return;
+
+      var wrap = card.querySelector('.vtc__vimeo-wrap');
+      if (!wrap) return;
+
+      /*
+        Vimeo.Player auto-injects an <iframe> into `wrap`.
+        background: true  → strips ALL native Vimeo controls, title bar,
+                            progress bar, and logo. It also auto-loops and
+                            starts muted, which is exactly what we want.
+                            setMuted(false) still works, so our own mute
+                            button keeps full control over audio.
+      */
+      var player = new window.Vimeo.Player(wrap, {
+        url:        vimeoUrl,
+        background: true,   /* ← KEY: hides all Vimeo UI chrome */
+        loop:       true,
+        autopause:  false,  /* don't pause when other Vimeo videos play */
+        title:      false,  /* belt-and-suspenders: hide title overlay */
+        byline:     false,  /* hide author line */
+        portrait:   false   /* hide avatar */
+      });
+
+      vimeoPlayers[i] = player;
+
+      /* Fade out the poster once the video first plays */
+      player.on('play', function () {
+        card.classList.add('is-playing');
+      });
+    });
+  }
+
+  /* ── CHANGED v3: Unified player helpers ─────────────────── */
+
+  /**
+   * Play the video in a card.
+   * Handles both native <video> and Vimeo.Player.
+   * @param {Element} card
+   * @param {number}  index  - card index in cards[]
+   * @param {boolean} muted
+   */
+  function playerPlay (card, index, muted) {
+    var vp = vimeoPlayers[index];
+    if (vp) {
+      /* Vimeo: setMuted returns a Promise — chain play after */
+      vp.setMuted(muted).then(function () {
+        vp.play().catch(function () { /* blocked — ok */ });
+      }).catch(function () {
+        vp.play().catch(function () {});
+      });
+      /* Allow pointer events so the mute button is clickable */
+      var wrap = card.querySelector('.vtc__vimeo-wrap');
+      if (wrap) wrap.style.pointerEvents = 'auto';
+    } else {
+      var video = card.querySelector('video');
+      if (video) {
+        video.muted = muted;
+        video.play().catch(function () { /* Autoplay blocked */ });
+      }
+    }
+  }
+
+  /**
+   * Pause the video in a card and reset to start.
+   * @param {Element} card
+   * @param {number}  index
+   */
+  function playerPause (card, index) {
+    var vp = vimeoPlayers[index];
+    if (vp) {
+      vp.pause().catch(function () {});
+      vp.setCurrentTime(0).catch(function () {});
+      /* Block pointer events so side-card clicks reach the card */
+      var wrap = card.querySelector('.vtc__vimeo-wrap');
+      if (wrap) wrap.style.pointerEvents = 'none';
+    } else {
+      var video = card.querySelector('video');
+      if (video) {
+        video.muted = true;
+        video.pause();
+        try { video.currentTime = 0; } catch (e) { /* ignore */ }
+      }
+    }
+  }
+
+  /**
+   * Toggle mute on the currently active card.
+   * @param {number} index - active card index
+   * @param {boolean} muted
+   */
+  function playerSetMuted (index, muted) {
+    var vp = vimeoPlayers[index];
+    if (vp) {
+      vp.setMuted(muted).catch(function () {});
+    } else {
+      var video = cards[index] ? cards[index].querySelector('video') : null;
+      if (video) video.muted = muted;
+    }
+  }
+
+  /* ── Render ────────────────────────────────────────────── */
+  function render () {
+    cards.forEach(function (card, i) {
+      var pos    = i - activeIndex;
+      var absPos = Math.abs(pos);
+      var mute   = card.querySelector('.vtc__mute');
+
+      /* Position attribute drives all CSS sizing / opacity */
+      if (absPos <= 2) {
+        card.setAttribute('data-pos', pos);
+        card.classList.remove('vtc__card--hidden');
+      } else {
+        card.setAttribute('data-pos', '');
+        card.classList.add('vtc__card--hidden');
+      }
+
+      /* Video playback — unified helper handles both types */
+      if (pos === 0) {
+        playerPlay(card, i, isMuted);
+      } else {
+        playerPause(card, i);
+      }
+
+      /* Mute button: only visible on active card */
+      if (mute) {
+        mute.style.display = (pos === 0) ? 'flex' : 'none';
+        if (pos === 0) updateMuteIcon(mute, isMuted);
+      }
+
+      /* Cursor: pointer only on clickable (non-active) cards */
+      card.style.cursor = (pos === 0) ? 'default' : 'pointer';
+    });
+
+    /* Dots */
+    dots.forEach(function (dot, i) {
+      dot.classList.toggle('is-active', i === activeIndex);
+      dot.setAttribute('aria-selected', i === activeIndex ? 'true' : 'false');
+    });
+  }
+
+  /* ── Go to index ───────────────────────────────────────── */
+  function goTo (index) {
+    activeIndex = ((index % cards.length) + cards.length) % cards.length;
+    render();
+  }
+
+  /* ── Mute icon helper ──────────────────────────────────── */
+  function updateMuteIcon (btn, muted) {
+    var iconMuted = btn.querySelector('.vtc__icon-muted');
+    var iconSound = btn.querySelector('.vtc__icon-sound');
+    if (iconMuted) iconMuted.style.display = muted  ? '' : 'none';
+    if (iconSound) iconSound.style.display = !muted ? '' : 'none';
+  }
+
+  /* ── Arrow buttons ─────────────────────────────────────── */
+  if (prevBtn) prevBtn.addEventListener('click', function () { goTo(activeIndex - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { goTo(activeIndex + 1); });
+
+  /* ── Click on card (side cards only → become center) ───── */
+  cards.forEach(function (card, i) {
+    card.addEventListener('click', function () {
+      var pos = parseInt(card.getAttribute('data-pos'), 10);
+      if (pos !== 0) goTo(i);
+    });
+  });
+
+  /* ── Dot navigation ────────────────────────────────────── */
+  dots.forEach(function (dot, i) {
+    dot.addEventListener('click', function () { goTo(i); });
+  });
+
+  /* ── Mute toggle ───────────────────────────────────────── */
+  cards.forEach(function (card, i) {
+    var mute  = card.querySelector('.vtc__mute');
+    if (!mute) return;
+
+    mute.addEventListener('click', function (e) {
+      e.stopPropagation();          /* don't trigger card click */
+      isMuted = !isMuted;
+      playerSetMuted(activeIndex, isMuted); /* CHANGED v3: unified helper */
+      updateMuteIcon(mute, isMuted);
+    });
+  });
+
+  /* ── Touch / swipe ─────────────────────────────────────── */
+  var touchStartX = 0;
+  track.addEventListener('touchstart', function (e) {
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  track.addEventListener('touchend', function (e) {
+    var diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 45) {
+      goTo(activeIndex + (diff > 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  /* ── Keyboard: left / right arrows ────────────────────── */
+  document.addEventListener('keydown', function (e) {
+    if (!sectionEl.matches(':hover')) return;
+    if (e.key === 'ArrowLeft')  goTo(activeIndex - 1);
+    if (e.key === 'ArrowRight') goTo(activeIndex + 1);
+  });
+
+  /* ── CHANGED v3: Bootstrap ─────────────────────────────── */
+  /*
+    If this section has any Vimeo cards, load the SDK first,
+    then initialise all Vimeo Player instances, then do the
+    first render. This ensures players exist before render()
+    tries to call playerPlay() on the starting active card.
+
+    Pure-MP4 sections skip the SDK entirely and boot instantly.
+  */
+  if (hasVimeoCards()) {
+    loadVimeoSDK(function () {
+      initVimeoPlayers();
+      render();
+    });
+  } else {
+    render();
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Video Testimonials",
+  "tag": "section",
+  "class": "vtc-section-outer",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Real Stories, Real Relief"
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "Hear from people who transformed their daily recovery ritual."
+    },
+    {
+      "type": "select",
+      "id": "video_aspect_ratio",
+      "label": "Video aspect ratio",
+      "info": "Must match your actual video files. Controls card shape and locks track height to prevent page-jump.",
+      "options": [
+        { "value": "16:9", "label": "16:9 — Landscape HD (default)" },
+        { "value": "4:3",  "label": "4:3 — Standard landscape" },
+        { "value": "3:2",  "label": "3:2 — Classic" },
+        { "value": "1:1",  "label": "1:1 — Square" },
+        { "value": "9:16", "label": "9:16 — Portrait / Vertical" }
+      ],
+      "default": "16:9"
+    },
+    {
+      "type": "header",
+      "content": "Card Sizes (Desktop, px)"
+    },
+    {
+      "type": "range",
+      "id": "center_width",
+      "label": "Active (center) card width",
+      "min": 300,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 560,
+      "info": "Center video stays horizontal at its natural aspect ratio."
+    },
+    {
+      "type": "range",
+      "id": "near_width",
+      "label": "Adjacent card width (±1)",
+      "min": 160,
+      "max": 700,
+      "step": 10,
+      "unit": "px",
+      "default": 380
+    },
+    {
+      "type": "range",
+      "id": "far_width",
+      "label": "Outer card width (±2)",
+      "min": 80,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 240
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between cards",
+      "min": 4,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Layout & Style"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Section padding top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Section padding bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "subtext_color",
+      "label": "Subtext color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow icon color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "dot_inactive_color",
+      "label": "Dot — inactive",
+      "default": "#cccccc"
+    },
+    {
+      "type": "color",
+      "id": "dot_active_color",
+      "label": "Dot — active",
+      "default": "#444444"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial Video",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "url",
+          "id": "video_url",
+          "label": "Video URL (MP4 or Vimeo)",
+          "info": "Paste a Vimeo link (e.g. https://vimeo.com/123456789) OR a direct MP4 CDN URL from Shopify Admin → Content → Files. Both formats work."
+        },
+        {
+          "type": "image_picker",
+          "id": "poster_image",
+          "label": "Poster / Thumbnail",
+          "info": "Shown while video loads and on the inactive side cards. For Vimeo videos this fades out once playback starts."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption (quote)",
+          "default": "My recovery time cut in half.",
+          "info": "Displayed over the video. Shown on center and adjacent cards only."
+        },
+        {
+          "type": "text",
+          "id": "speaker_name",
+          "label": "Speaker name",
+          "default": "Sarah M."
+        },
+        {
+          "type": "text",
+          "id": "speaker_title",
+          "label": "Speaker title / brand",
+          "default": "Certified Yoga Instructor · Body Micro"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video Testimonials Carousel",
+      "blocks": [
+        {
+          "type": "testimonial",
+          "settings": {
+            "caption": "Changed my morning completely.",
+            "speaker_name": "James T.",
+            "speaker_title": "Personal Trainer"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "caption": "I didn't expect results this fast.",
+            "speaker_name": "Maria L.",
+            "speaker_title": "Pilates Instructor"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "caption": "My recovery time cut in half.",
+            "speaker_name": "Sarah M.",
+            "speaker_title": "Certified Yoga Instructor · Body Micro"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "caption": "I recommend this to all my clients.",
+            "speaker_name": "Daniel K.",
+            "speaker_title": "Sports Physiotherapist"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "caption": "Nothing else came close.",
+            "speaker_name": "Priya S.",
+            "speaker_title": "Wellness Coach"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

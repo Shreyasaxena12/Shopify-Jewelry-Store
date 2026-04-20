@@ -1,0 +1,535 @@
+<section class="events-gallery-section"> 
+<div class="page-width">
+
+{% for block in section.blocks %}
+
+{% if block.type == 'event' %}
+
+{% assign current_event = block.settings.event_title %}
+
+<div class="event-section" id="{{ block.settings.event_title | handle }}">
+
+<h2 class="event-title">
+{{ block.settings.event_title }}
+</h2>
+
+{% if block.settings.event_desc != blank %}
+<p class="event-desc">
+{{ block.settings.event_desc }}
+</p>
+{% endif %}
+
+<div class="event-gallery">
+
+{% for media in section.blocks %}
+
+{% if media.type == 'media' and media.settings.event_name == current_event %}
+
+<div class="event-media">
+
+{% if media.settings.image != blank %}
+
+<a href="{{ media.settings.image | image_url: width: 1600 }}" class="gallery-popup">
+
+<img
+src="{{ media.settings.image | image_url: width: 800 }}"
+loading="lazy"
+>
+
+</a>
+
+{% endif %}
+
+{% if media.settings.video != blank %}
+
+<a href="{{ media.settings.video.sources[0].url }}" class="video-popup">
+
+<video muted>
+<source src="{{ media.settings.video.sources[0].url }}" type="video/mp4">
+</video>
+
+<div class="play-icon">▶</div>
+
+</a>
+
+{% endif %}
+
+</div>
+
+{% endif %}
+
+{% endfor %}
+
+</div>
+
+</div>
+
+{% endif %}
+
+{% endfor %}
+
+</div>
+</section>
+
+
+
+<style>
+
+.events-gallery-section .page-width{
+max-width:1200px;
+margin:auto;
+padding:40px 20px;
+}
+
+.events-gallery-section {
+padding:40px 0 0 0;
+}
+
+.event-section{
+margin-bottom:60px;
+}
+
+.event-title{
+text-align:center;
+font-size:45px;
+color:#162617;
+margin-bottom:45px;
+}
+
+.event-desc{
+margin-bottom:20px;
+}
+
+/* FIXED GRID */
+
+.event-gallery{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:20px;
+}
+
+.event-media{
+position:relative;
+overflow:hidden;
+border-radius:10px;
+}
+
+.event-media img,
+.event-media video{
+width:100%;
+height:260px;
+object-fit:cover;
+display:block;
+}
+
+.play-icon{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:40px;
+color:white;
+pointer-events:none;
+}
+
+/* LIGHTBOX */
+
+.lightbox{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.9);
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:9999;
+}
+
+.lightbox img,
+.lightbox video{
+max-width:90%;
+max-height:90%;
+}
+
+.lightbox-close{
+position:absolute;
+top:30px;
+right:30px;
+font-size:30px;
+color:white;
+cursor:pointer;
+}
+/* CLOSE BUTTON - TOP RIGHT SCREEN */
+
+.lightbox-close{
+position:fixed;
+top:30px;
+right:40px;
+font-size:32px;
+color:white;
+cursor:pointer;
+z-index:10001;
+}
+
+/* LEFT ARROW */
+
+.lightbox-prev{
+position:fixed;
+left:40px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:70px;
+cursor:pointer;
+z-index:10001;
+}
+
+/* RIGHT ARROW */
+
+.lightbox{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.95);
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:9999;
+}
+
+.lightbox-inner{
+position:relative;
+max-width:85%;
+max-height:90%;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.lightbox-content img,
+.lightbox-content video{
+max-width:100%;
+max-height:85vh;
+border-radius:12px;
+}
+
+/* CLOSE BUTTON */
+
+.lightbox-close{
+position:absolute;
+top:-15px;
+right:-15px;
+font-size:28px;
+color:white;
+cursor:pointer;
+background:rgba(0,0,0,0.6);
+width:35px;
+height:35px;
+display:flex;
+align-items:center;
+justify-content:center;
+border-radius:50%;
+}
+
+/* ARROWS */
+
+.lightbox-prev,
+.lightbox-next{
+position:absolute;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:60px;
+cursor:pointer;
+padding:10px;
+line-height:1;
+}
+
+/* LEFT */
+
+.lightbox-prev{
+left:-80px;
+}
+
+/* RIGHT */
+
+.lightbox-next{
+right:-80px;
+}
+
+/* COUNTER */
+
+.lightbox-counter{
+position:absolute;
+bottom:-40px;
+left:50%;
+transform:translateX(-50%);
+color:white;
+font-size:15px;
+letter-spacing:1px;
+}
+
+/* HOVER EFFECT */
+
+.lightbox-prev:hover,
+.lightbox-next:hover{
+opacity:0.7;
+}
+
+/* CLOSE BUTTON - TOP RIGHT SCREEN */
+
+.lightbox-close{
+position:fixed;
+top:30px;
+right:40px;
+font-size:32px;
+color:white;
+cursor:pointer;
+z-index:10001;
+}
+
+/* LEFT ARROW */
+
+.lightbox-prev{
+position:fixed;
+left:40px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:70px;
+cursor:pointer;
+z-index:10001;
+}
+
+/* RIGHT ARROW */
+
+.lightbox-next{
+position:fixed;
+right:40px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:70px;
+cursor:pointer;
+z-index:10001;
+}
+
+/* HOVER */
+
+.lightbox-prev:hover,
+.lightbox-next:hover{
+opacity:0.7;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1000px){
+
+.event-gallery{
+grid-template-columns:repeat(3,1fr);
+}
+
+}
+
+@media(max-width:750px){
+
+.event-gallery{
+grid-template-columns:repeat(2,1fr);
+}
+
+}
+
+@media(max-width:500px){
+
+.event-gallery{
+grid-template-columns:1fr;
+}
+
+}
+
+</style>
+
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+let galleryItems = []
+let currentIndex = 0
+
+document.querySelectorAll(".gallery-popup, .video-popup").forEach((el,index)=>{
+
+let type = el.classList.contains("video-popup") ? "video" : "image"
+
+galleryItems.push({
+type:type,
+src:el.href
+})
+
+el.addEventListener("click",function(e){
+
+e.preventDefault()
+
+currentIndex = index
+
+openLightbox()
+
+})
+
+})
+
+function openLightbox(){
+
+let popup=document.createElement("div")
+
+popup.classList.add("lightbox")
+
+popup.innerHTML=`
+<div class="lightbox-inner">
+
+<span class="lightbox-close">✕</span>
+
+<button class="lightbox-prev">❮</button>
+
+<div class="lightbox-content"></div>
+
+<button class="lightbox-next">❯</button>
+
+<div class="lightbox-counter"></div>
+
+</div>
+`
+
+document.body.appendChild(popup)
+
+updateContent()
+
+popup.querySelector(".lightbox-close").onclick=()=>popup.remove()
+
+popup.querySelector(".lightbox-next").onclick=()=>{
+
+currentIndex=(currentIndex+1)%galleryItems.length
+
+updateContent()
+
+}
+
+popup.querySelector(".lightbox-prev").onclick=()=>{
+
+currentIndex=(currentIndex-1+galleryItems.length)%galleryItems.length
+
+updateContent()
+
+}
+
+function updateContent(){
+
+let item=galleryItems[currentIndex]
+
+let container=popup.querySelector(".lightbox-content")
+
+container.innerHTML=""
+
+if(item.type=="image"){
+
+container.innerHTML=`<img src="${item.src}">`
+
+}else{
+
+container.innerHTML=`
+<video controls autoplay>
+<source src="${item.src}" type="video/mp4">
+</video>
+`
+
+}
+
+popup.querySelector(".lightbox-counter").innerText =
+(currentIndex+1)+" / "+galleryItems.length
+
+}
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="ArrowRight") popup.querySelector(".lightbox-next").click()
+
+if(e.key==="ArrowLeft") popup.querySelector(".lightbox-prev").click()
+
+if(e.key==="Escape") popup.remove()
+
+})
+
+}
+
+})
+
+</script>
+
+
+
+{% schema %}
+{
+"name":"Events Gallery",
+"blocks":[
+
+{
+"type":"event",
+"name":"Event",
+"settings":[
+{
+"type":"text",
+"id":"event_title",
+"label":"Event Title"
+},
+{
+"type":"textarea",
+"id":"event_desc",
+"label":"Description"
+}
+]
+},
+
+{
+"type":"media",
+"name":"Event Media",
+"settings":[
+{
+"type":"text",
+"id":"event_name",
+"label":"Event Name (must match Event Title)"
+},
+{
+"type":"image_picker",
+"id":"image",
+"label":"Image"
+},
+{
+"type":"video",
+"id":"video",
+"label":"Video"
+}
+]
+}
+
+],
+
+"presets":[
+{
+"name":"Events Gallery"
+}
+]
+}
+{% endschema %}

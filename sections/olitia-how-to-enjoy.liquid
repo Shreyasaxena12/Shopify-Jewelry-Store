@@ -1,0 +1,395 @@
+{% comment %}
+  Olitia - How to Enjoy Section
+  Shopify Liquid Section with full schema customisation
+{% endcomment %}
+
+<link
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400&display=swap"
+  rel="stylesheet"
+/>
+
+<style>
+  #olitia-how-to-{{ section.id }} {
+    --deep-green: {{ section.settings.background_color }};
+    --gold-accent: {{ section.settings.accent_color }};
+    --text-white: #ffffff;
+    --soft-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+
+    background-color: var(--deep-green);
+    color: var(--text-white);
+    padding: {{ section.settings.section_padding_top }}px 20px {{ section.settings.section_padding_bottom }}px;
+    position: relative;
+    overflow: hidden;
+    background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Header */
+  #olitia-how-to-{{ section.id }} .olitia-section-header {
+    text-align: center;
+    margin-bottom: 120px;
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-section-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem;
+    font-weight: 400;
+    font-style: italic;
+    margin: 0 0 10px;
+    color: var(--gold-accent);
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-section-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    margin: 0;
+  }
+
+  /* Moment Rows */
+  #olitia-how-to-{{ section.id }} .olitia-moment-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 150px;
+    position: relative;
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-moment-row.reverse {
+    flex-direction: row-reverse;
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-moment-image {
+    position: relative;
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-moment-image img {
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+    box-shadow: var(--soft-shadow);
+    transition: transform 0.5s ease;
+    display: block;
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-moment-image img:hover {
+    transform: scale(1.02);
+  }
+
+  /* Organic Vignette Shapes */
+  #olitia-how-to-{{ section.id }} .shape-1 { border-radius: 150px 30px 150px 30px; }
+  #olitia-how-to-{{ section.id }} .shape-2 { border-radius: 30px 150px 30px 150px; }
+  #olitia-how-to-{{ section.id }} .shape-3 { border-radius: 100px 100px 30px 30px; }
+
+  #olitia-how-to-{{ section.id }} .olitia-moment-text {
+    width: 35%;
+    z-index: 2;
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-moment-text h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    color: var(--gold-accent);
+    margin: 0 0 15px;
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-moment-text p {
+    line-height: 1.8;
+    font-size: 1rem;
+    opacity: 0.8;
+    margin: 0;
+  }
+
+  /* SVG Flow Line — fill: none !important overrides Shopify theme global svg { fill: currentColor } */
+  #olitia-how-to-{{ section.id }} .olitia-flow-line,
+  #olitia-how-to-{{ section.id }} .olitia-flow-line path {
+    fill: none !important;
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-flow-line {
+    position: absolute;
+    top: 250px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 80%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.2;
+  }
+
+  /* Footer */
+  #olitia-how-to-{{ section.id }} .olitia-section-footer {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto;
+    border-top: 1px solid rgba(197, 163, 119, 0.3);
+    padding-top: 60px;
+  }
+
+  #olitia-how-to-{{ section.id }} .olitia-section-footer p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--gold-accent);
+    margin: 0;
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    #olitia-how-to-{{ section.id }} .olitia-moment-row,
+    #olitia-how-to-{{ section.id }} .olitia-moment-row.reverse {
+      flex-direction: column;
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    #olitia-how-to-{{ section.id }} .olitia-moment-image,
+    #olitia-how-to-{{ section.id }} .olitia-moment-text {
+      width: 100%;
+    }
+
+    #olitia-how-to-{{ section.id }} .olitia-moment-text {
+      margin-top: 30px;
+    }
+
+    #olitia-how-to-{{ section.id }} .olitia-section-header h2 {
+      font-size: 2.5rem;
+    }
+
+    #olitia-how-to-{{ section.id }} .olitia-flow-line {
+      display: none;
+    }
+  }
+</style>
+
+<section id="olitia-how-to-{{ section.id }}">
+  <svg class="olitia-flow-line" viewBox="0 0 500 1500" fill="none" aria-hidden="true">
+    <path
+      d="M250 0 C 450 300, 50 600, 250 900 C 450 1200, 50 1500, 250 1800"
+      stroke="{{ section.settings.accent_color }}"
+      stroke-width="1"
+      stroke-dasharray="5 5"
+    />
+  </svg>
+
+  <div class="olitia-container">
+
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="olitia-section-header">
+        {%- if section.settings.heading != blank -%}
+          <h2>{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p>{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'moment' -%}
+
+        {%- assign row_index = forloop.index0 -%}
+        {%- assign is_reverse = false -%}
+        {%- if row_index == 1 or row_index == 3 -%}
+          {%- assign is_reverse = true -%}
+        {%- endif -%}
+
+        {%- assign shape_class = 'shape-1' -%}
+        {%- if row_index == 1 -%}
+          {%- assign shape_class = 'shape-2' -%}
+        {%- elsif row_index == 2 -%}
+          {%- assign shape_class = 'shape-1' -%}
+        {%- endif -%}
+
+        <div
+          class="olitia-moment-row{% if is_reverse %} reverse{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="olitia-moment-image">
+            {%- if block.settings.image != blank -%}
+              <img
+                src="{{ block.settings.image | image_url: width: 800 }}"
+                alt="{{ block.settings.image.alt | default: block.settings.heading | escape }}"
+                class="{{ shape_class }}"
+                width="800"
+                height="350"
+                loading="lazy"
+              >
+            {%- elsif block.settings.image_url != blank -%}
+              <img
+                src="{{ block.settings.image_url }}"
+                alt="{{ block.settings.heading | escape }}"
+                class="{{ shape_class }}"
+                width="800"
+                height="350"
+                loading="lazy"
+              >
+            {%- endif -%}
+          </div>
+
+          <div class="olitia-moment-text">
+            {%- if block.settings.heading != blank -%}
+              <h3>{{ block.settings.heading }}</h3>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <p>{{ block.settings.text }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if section.settings.footer_text != blank -%}
+      <div class="olitia-section-footer">
+        <p>{{ section.settings.footer_text }}</p>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Olitia – How to Enjoy",
+  "tag": "section",
+  "class": "olitia-how-to-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Header"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How to Enjoy OLITIA?"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Every cup delivers a gentle, nourishing experience designed to help you unwind."
+    },
+    {
+      "type": "header",
+      "content": "Footer"
+    },
+    {
+      "type": "text",
+      "id": "footer_text",
+      "label": "Footer Note",
+      "default": "Olive leaves are naturally rich in bio-active plant compounds known for their wellness-supporting properties"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#1B2B22"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent / Gold Color",
+      "default": "#C5A377"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "label": "Padding Top",
+      "min": 20,
+      "max": 200,
+      "step": 10,
+      "default": 100,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "label": "Padding Bottom",
+      "min": 20,
+      "max": 200,
+      "step": 10,
+      "default": 100,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "moment",
+      "name": "Moment",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image (upload via Shopify)"
+        },
+        {
+          "type": "url",
+          "id": "image_url",
+          "label": "Image URL (fallback if no image uploaded)"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Moment Title"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Description",
+          "default": "Describe this moment and how OLITIA fits into it."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Olitia – How to Enjoy",
+      "blocks": [
+        {
+          "type": "moment",
+          "settings": {
+            "image_url": "https://olitia.com/cdn/shop/files/image_3.jpg?v=1772774733",
+            "heading": "Morning Ritual",
+            "text": "Start your day with calm and clarity. A gentle warmth to awaken your senses without the jitters."
+          }
+        },
+        {
+          "type": "moment",
+          "settings": {
+            "image_url": "https://olitia.com/cdn/shop/files/724a71ab-1baa-48ec-ae84-4776606b883d.jpg?v=1772775032",
+            "heading": "Afternoon Break",
+            "text": "Refresh and recharge without caffeine. The perfect companion for focus and mid-day restoration."
+          }
+        },
+        {
+          "type": "moment",
+          "settings": {
+            "image_url": "https://olitia.com/cdn/shop/files/dfbd982c-cc33-4b36-813d-1fdf69c6a2a3.jpg?v=1772775032",
+            "heading": "Evening Relaxation",
+            "text": "Wind down with a soothing herbal infusion. Let the day fade away as you prepare for restful sleep."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

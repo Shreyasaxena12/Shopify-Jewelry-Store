@@ -1,0 +1,276 @@
+{% liquid
+  assign sid = section.id
+%}
+
+<section 
+  id="image-text-columns-{{ sid }}" 
+  class="itc-section {{ section.settings.custom_class }}"
+  style="
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+    background-color: {{ section.settings.bg_color }};
+    {% if section.settings.bg_image != blank %}
+      background-image: url({{ section.settings.bg_image | image_url: width: 2000 }});
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    {% endif %}
+  "
+>
+  <div class="container">
+
+  {% if section.settings.container_width == 'contained' %}
+    <div class="page-width">
+  {% endif %}
+
+    {% if section.settings.main_heading != blank %}
+      <div class="itc-heading">
+        {{ section.settings.main_heading }}
+      </div>
+    {% endif %}
+
+    <div class="itc-grid {% if section.settings.show_vertical_divider %}has-divider divider-{{ section.settings.divider_alignment }}{% endif %}">
+
+      {% for block in section.blocks %}
+        <div class="itc-card" {{ block.shopify_attributes }}>
+
+          {% if block.settings.image != blank %}
+            <div class="itc-image">
+              <img 
+                src="{{ block.settings.image | image_url: width: 800 }}" 
+                alt=""
+                loading="lazy"
+              >
+            </div>
+          {% endif %}
+
+          {% if block.settings.title != blank %}
+            <div class="itc-title" style="
+              font-size: {{ block.settings.title_size }}px;
+              font-weight: {{ block.settings.title_weight }};
+              color: {{ block.settings.title_color }};
+              line-height: {{ block.settings.title_line_height }};
+              text-align: {{ block.settings.title_align }};
+            ">
+              {{ block.settings.title }}
+            </div>
+          {% endif %}
+
+          {% if block.settings.subtitle != blank %}
+            <div class="itc-subtitle">
+              {{ block.settings.subtitle }}
+            </div>
+          {% endif %}
+
+          {% if block.settings.text != blank %}
+            <div class="itc-text">
+              {{ block.settings.text }}
+            </div>
+          {% endif %}
+
+        </div>
+      {% endfor %}
+
+    </div>
+
+  {% if section.settings.container_width == 'contained' %}
+    </div>
+  {% endif %}
+</div>
+</section>
+
+<style>
+
+#image-text-columns-{{ sid }} .itc-heading h2 {
+  text-align: {{ section.settings.heading_align }};
+  font-size: {{ section.settings.heading_size }}px;
+  font-weight: {{ section.settings.heading_weight }};
+  color: {{ section.settings.heading_color }};
+  line-height: {{ section.settings.heading_line_height }};
+  margin-bottom: 0px;
+}
+
+#image-text-columns-{{ sid }} .itc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 80px;
+  position: relative;
+  align-items: stretch;
+}
+
+/* FULL HEIGHT DIVIDER */
+#image-text-columns-{{ sid }} .itc-grid.has-divider::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: {{ section.settings.divider_width }}px;
+  background: {{ section.settings.divider_color }};
+  transform: translateX(-50%);
+  top: 8%;
+  bottom: 0;
+}
+
+/* Divider Alignment */
+#image-text-columns-{{ sid }} .divider-top::after {
+  top: 0;
+  bottom: auto;
+  height: {{ section.settings.divider_height }}%;
+}
+
+#image-text-columns-{{ sid }} .divider-center::after {
+  top: 50%;
+  height: {{ section.settings.divider_height }}%;
+  transform: translate(-50%, -50%);
+}
+
+#image-text-columns-{{ sid }} .divider-bottom::after {
+  top: auto;
+  bottom: 0;
+  height: {{ section.settings.divider_height }}%;
+}
+
+#image-text-columns-{{ sid }} .itc-card {
+  padding: 20px;
+  text-align: center;
+}
+
+@media screen and (max-width: 768px) {
+  #image-text-columns-{{ sid }} .itc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #image-text-columns-{{ sid }} .itc-grid.has-divider::after {
+    display: none;
+  }
+}
+
+</style>
+
+{% schema %}
+{
+  "name": "Image Text Columns",
+  "settings": [
+
+    { "type": "text", "id": "custom_class", "label": "Custom Section Class" },
+
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Section Width",
+      "options": [
+        { "value": "full", "label": "Full Width" },
+        { "value": "contained", "label": "Contained" }
+      ],
+      "default": "full"
+    },
+
+    { "type": "color", "id": "bg_color", "default": "#f8f5ef", "label": "Background Color" },
+    { "type": "image_picker", "id": "bg_image", "label": "Background Image" },
+
+    { "type": "range", "id": "padding_top", "min": 0, "max": 200, "step": 10, "default": 80, "label": "Padding Top" },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 200, "step": 10, "default": 80, "label": "Padding Bottom" },
+
+    { "type": "richtext", "id": "main_heading", "label": "Main Heading" },
+    { "type": "range", "id": "heading_size", "min": 16, "max": 80, "step": 2, "default": 40, "label": "Heading Size" },
+    { "type": "range", "id": "heading_weight", "min": 100, "max": 900, "step": 100, "default": 600, "label": "Heading Weight" },
+    { "type": "range", "id": "heading_line_height", "min": 1, "max": 2, "step": 0.1, "default": 1.2, "label": "Heading Line Height" },
+    { "type": "color", "id": "heading_color", "default": "#000000", "label": "Heading Color" },
+    {
+      "type": "select",
+      "id": "heading_align",
+      "label": "Heading Align",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+
+    {
+      "type": "checkbox",
+      "id": "show_vertical_divider",
+      "label": "Show Divider",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "divider_alignment",
+      "label": "Divider Alignment",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "divider_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 1,
+      "label": "Divider Width"
+    },
+    {
+      "type": "range",
+      "id": "divider_height",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "default": 100,
+      "label": "Divider Height (%)"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "default": "#d6cbb8",
+      "label": "Divider Color"
+    },
+
+    {
+      "type": "range",
+      "id": "image_size",
+      "min": 100,
+      "max": 400,
+      "step": 10,
+      "default": 220,
+      "label": "Image Size"
+    }
+
+  ],
+
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "limit": 2,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "richtext", "id": "title", "label": "Title" },
+        { "type": "range", "id": "title_size", "min": 14, "max": 60, "step": 2, "default": 22, "label": "Title Size" },
+        { "type": "range", "id": "title_weight", "min": 100, "max": 900, "step": 100, "default": 600, "label": "Title Weight" },
+        { "type": "range", "id": "title_line_height", "min": 1, "max": 2, "step": 0.1, "default": 1.3, "label": "Title Line Height" },
+        { "type": "color", "id": "title_color", "default": "#000000", "label": "Title Color" },
+        {
+          "type": "select",
+          "id": "title_align",
+          "label": "Title Align",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "center"
+        },
+        { "type": "richtext", "id": "subtitle", "label": "Subtitle" },
+        { "type": "richtext", "id": "text", "label": "Content" }
+      ]
+    }
+  ],
+
+  "presets": [
+    { "name": "Image Text Columns" }
+  ]
+}
+{% endschema %}

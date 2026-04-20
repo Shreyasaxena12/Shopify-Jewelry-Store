@@ -1,0 +1,447 @@
+{%- comment -%}
+Section: How to Enjoy Olitia
+{%- endcomment -%}
+
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@1&display=swap" rel="stylesheet">
+
+{% style %}
+
+#shopify-section-{{ section.id }}{
+ --hte-bg: {{ section.settings.bg_color }};
+ --hte-heading-clr: {{ section.settings.heading_color }};
+ --hte-subtext-clr: {{ section.settings.subtext_color }};
+ --hte-overlay-clr: {{ section.settings.overlay_color }};
+ --hte-card-title: {{ section.settings.card_title_color }};
+ --hte-card-desc: {{ section.settings.card_desc_color }};
+ --hte-bracket-clr: {{ section.settings.bracket_color }};
+ --hte-pt: {{ section.settings.padding_top }}px;
+ --hte-pb: {{ section.settings.padding_bottom }}px;
+ --hte-gap: {{ section.settings.card_gap }}px;
+ --hte-radius: {{ section.settings.card_radius }}px;
+ --hte-card-height: {{ section.settings.card_height }}px;
+}
+
+.hte-section{
+ background:var(--hte-bg);
+ padding-top:var(--hte-pt);
+ padding-bottom:var(--hte-pb);
+}
+
+.hte-container{
+ max-width:{{ section.settings.container_width }}px;
+ margin:auto;
+ padding:0 24px;
+}
+
+.hte-heading-wrap{
+ text-align:center;
+ margin-bottom:40px;
+}
+
+.hte-heading{
+ font-size:60px;
+ font-weight:400;
+ color:var(--hte-heading-clr);
+ line-height:1.15;
+ margin:0;
+}
+
+.hte-heading em{
+ font-family:'EB Garamond', serif;
+ font-style:italic;
+}
+
+.hte-desc{
+ max-width:760px;
+ margin:16px auto 0;
+ font-size:16px;
+ line-height:1.7;
+ color:var(--hte-subtext-clr);
+}
+
+.hte-grid{
+ display:grid;
+ grid-template-columns:repeat({{ section.settings.columns }},1fr);
+ gap:var(--hte-gap);
+ margin-bottom:32px;
+}
+
+.hte-card{
+ position:relative;
+ height:var(--hte-card-height);
+ border-radius:var(--hte-radius);
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+ justify-content:flex-end;
+}
+
+.hte-card__bg{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ transition:transform .5s;
+}
+
+.hte-card:hover .hte-card__bg{
+ transform:scale(1.05);
+}
+
+.hte-card__overlay{
+ position:absolute;
+ inset:0;
+ background:var(--hte-overlay-clr);
+}
+
+.hte-card__brackets{
+ position:absolute;
+ inset:12px;
+ z-index:2;
+}
+
+.hte-card__brackets::before,
+.hte-card__brackets::after,
+.hte-card__brackets span::before,
+.hte-card__brackets span::after{
+ content:'';
+ position:absolute;
+ width:22px;
+ height:22px;
+ border-color:var(--hte-bracket-clr);
+ border-style:solid;
+}
+
+.hte-card__brackets::before{
+ top:0;
+ left:0;
+ border-width:1.5px 0 0 1.5px;
+}
+
+.hte-card__brackets::after{
+ top:0;
+ right:0;
+ border-width:1.5px 1.5px 0 0;
+}
+
+.hte-card__brackets span::before{
+ bottom:0;
+ left:0;
+ border-width:0 0 1.5px 1.5px;
+}
+
+.hte-card__brackets span::after{
+ bottom:0;
+ right:0;
+ border-width:0 1.5px 1.5px 0;
+}
+
+.hte-card__content{
+ position:relative;
+ z-index:3;
+ padding:20px 22px 24px;
+}
+
+.hte-card__title{
+ font-size:1.35rem;
+ font-weight:600;
+ color:var(--hte-card-title);
+ margin:0 0 6px;
+}
+
+.hte-card__desc{
+ font-size:0.9rem;
+ color:var(--hte-card-desc);
+ margin:0;
+}
+
+.hte-subtext-wrap{
+ text-align:center;
+}
+
+.hte-subtext{
+ font-size:0.95rem;
+ color:var(--hte-subtext-clr);
+}
+
+@media(max-width:1024px){
+
+.hte-grid{
+ grid-template-columns:repeat(2,1fr);
+}
+
+.hte-heading{
+ font-size:46px;
+}
+
+}
+
+@media(max-width:640px){
+
+.hte-grid{
+ grid-template-columns:1fr;
+}
+
+.hte-heading{
+ font-size:34px;
+}
+
+}
+
+{% endstyle %}
+
+<section class="hte-section">
+
+<div class="hte-container">
+
+<div class="hte-heading-wrap">
+
+<h2 class="hte-heading">
+{% if section.settings.heading != blank %}
+{{ section.settings.heading }}
+{% else %}
+How to Enjoy <em>Olitia</em>
+{% endif %}
+</h2>
+
+{% if section.settings.description != blank %}
+<p class="hte-desc">{{ section.settings.description }}</p>
+{% endif %}
+
+</div>
+
+{% if section.blocks.size > 0 %}
+<div class="hte-grid">
+
+{% for block in section.blocks %}
+
+<article class="hte-card" {{ block.shopify_attributes }}>
+
+{% if block.settings.card_image != blank %}
+<img class="hte-card__bg"
+src="{{ block.settings.card_image | image_url: width:900 }}">
+{% endif %}
+
+<div class="hte-card__overlay"></div>
+
+<div class="hte-card__brackets"><span></span></div>
+
+<div class="hte-card__content">
+
+<h3 class="hte-card__title">{{ block.settings.card_title }}</h3>
+
+<p class="hte-card__desc">{{ block.settings.card_desc }}</p>
+
+</div>
+
+</article>
+
+{% endfor %}
+
+</div>
+{% endif %}
+
+{% if section.settings.subtext != blank %}
+<div class="hte-subtext-wrap">
+<p class="hte-subtext">{{ section.settings.subtext }}</p>
+</div>
+{% endif %}
+
+</div>
+
+</section>
+
+{% schema %}
+{
+"name":"How to Enjoy",
+"settings":[
+
+{
+"type":"html",
+"id":"heading",
+"label":"Heading",
+"default":"How to Enjoy <em>Olitia</em>"
+},
+
+{
+"type":"textarea",
+"id":"description",
+"label":"Description below heading",
+"default":"Discover simple ways to enjoy your Olitia tea throughout the day."
+},
+
+{
+"type":"text",
+"id":"subtext",
+"label":"Bottom subtext",
+"default":"Brewing your Olitia tea is simple and comforting."
+},
+
+{
+"type":"range",
+"id":"columns",
+"label":"Columns",
+"min":1,
+"max":4,
+"step":1,
+"default":3
+},
+
+{
+"type":"range",
+"id":"card_gap",
+"label":"Card gap",
+"min":4,
+"max":40,
+"step":2,
+"default":16
+},
+
+{
+"type":"range",
+"id":"card_height",
+"label":"Card height",
+"min":260,
+"max":700,
+"step":10,
+"default":420
+},
+
+{
+"type":"range",
+"id":"card_radius",
+"label":"Card radius",
+"min":0,
+"max":32,
+"step":1,
+"default":4
+},
+
+{
+"type":"range",
+"id":"container_width",
+"label":"Container width",
+"min":800,
+"max":1600,
+"step":40,
+"default":1200
+},
+
+{
+"type":"range",
+"id":"padding_top",
+"label":"Padding top",
+"min":0,
+"max":160,
+"step":4,
+"default":72
+},
+
+{
+"type":"range",
+"id":"padding_bottom",
+"label":"Padding bottom",
+"min":0,
+"max":160,
+"step":4,
+"default":72
+},
+
+{
+"type":"color",
+"id":"bg_color",
+"label":"Background",
+"default":"#ffffff"
+},
+
+{
+"type":"color",
+"id":"heading_color",
+"label":"Heading color",
+"default":"#2b3022"
+},
+
+{
+"type":"color",
+"id":"subtext_color",
+"label":"Text color",
+"default":"#6b6b5e"
+},
+
+{
+"type":"color",
+"id":"overlay_color",
+"label":"Overlay color",
+"default":"#1a1a0e"
+},
+
+{
+"type":"color",
+"id":"card_title_color",
+"label":"Card title color",
+"default":"#ffffff"
+},
+
+{
+"type":"color",
+"id":"card_desc_color",
+"label":"Card desc color",
+"default":"#e8e3d8"
+},
+
+{
+"type":"color",
+"id":"bracket_color",
+"label":"Bracket color",
+"default":"#c9b98a"
+}
+
+],
+
+"blocks":[
+
+{
+"type":"card",
+"name":"Card",
+"settings":[
+
+{
+"type":"image_picker",
+"id":"card_image",
+"label":"Card image"
+},
+
+{
+"type":"text",
+"id":"card_title",
+"label":"Card title",
+"default":"Morning Ritual"
+},
+
+{
+"type":"text",
+"id":"card_desc",
+"label":"Card description",
+"default":"Start your day with calm and clarity."
+}
+
+]
+
+}
+
+],
+
+"presets":[
+{
+"name":"How to Enjoy",
+"blocks":[
+{"type":"card"},
+{"type":"card"},
+{"type":"card"}
+]
+}
+]
+
+}
+{% endschema %}

@@ -1,0 +1,673 @@
+{%- comment -%}
+  ============================================================
+  Section: The Perfect Harmony — /sections/perfect-harmony.liquid
+  Layout : Text + checklist LEFT  |  Arched image RIGHT
+           Corner bracket decoration on outer edges.
+  ============================================================
+{%- endcomment -%}
+
+<link
+  href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"
+  rel="stylesheet"
+>
+
+{% style %}
+  /* ── CSS Variables ── */
+  #shopify-section-{{ section.id }} {
+    --ph-bg:            {{ section.settings.bg_color }};
+    --ph-heading-clr:   {{ section.settings.heading_color }};
+    --ph-check-clr:     {{ section.settings.check_color }};
+    --ph-item-clr:      {{ section.settings.item_color }};
+    --ph-caption-clr:   {{ section.settings.caption_color }};
+    --ph-bracket-clr:   {{ section.settings.bracket_color }};
+    --ph-arch-border:   {{ section.settings.arch_border_color }};
+    --ph-logo-clr:      {{ section.settings.logo_color }};
+    --ph-pt:            {{ section.settings.padding_top }}px;
+    --ph-pb:            {{ section.settings.padding_bottom }}px;
+  }
+
+  /* ── Section ── */
+  .ph-section {
+    background-color: var(--ph-bg);
+    padding-top: var(--ph-pt);
+    padding-bottom: var(--ph-pb);
+    position: relative;
+  }
+
+  .ph-container {
+    max-width: {{ section.settings.container_width }}px;
+    margin: 0 auto;
+    padding: 0 40px;
+    position: relative;
+  }
+
+  /* ── Corner Brackets (section level) ── */
+  .ph-brackets {
+    position: absolute;
+    inset: 20px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ph-brackets::before,
+  .ph-brackets::after,
+  .ph-brackets span::before,
+  .ph-brackets span::after {
+    content: '';
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-color: var(--ph-bracket-clr);
+    border-style: solid;
+    opacity: 0.7;
+  }
+
+  /* Top-left */
+  .ph-brackets::before {
+    top: 0; left: 0;
+    border-width: 1.5px 0 0 1.5px;
+  }
+
+  /* Top-right */
+  .ph-brackets::after {
+    top: 0; right: 0;
+    border-width: 1.5px 1.5px 0 0;
+  }
+
+  /* Bottom-left */
+  .ph-brackets span::before {
+    bottom: 0; left: 0;
+    border-width: 0 0 1.5px 1.5px;
+  }
+
+  /* Bottom-right */
+  .ph-brackets span::after {
+    bottom: 0; right: 0;
+    border-width: 0 1.5px 1.5px 0;
+  }
+
+  /* ── Split Grid ── */
+  .ph-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ──────────────────────────────
+     LEFT: Text Content
+  ────────────────────────────── */
+  .ph-content {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  /* Optional logo / brand mark top */
+  .ph-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--ph-logo-clr);
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    align-self: flex-end;
+  }
+
+  .ph-logo img {
+    height: 28px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* Heading */
+  .ph-heading {
+    /* font-family: 'EB Garamond', Georgia, serif; */
+    font-size: clamp(2.6rem, 5vw, 4.4rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--ph-heading-clr);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  /* Checklist */
+  .ph-checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: {{ section.settings.checklist_gap }}px;
+  }
+
+  .ph-checklist__item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* Gold checkmark circle */
+  .ph-check {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--ph-check-clr);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ph-check svg {
+    width: 14px;
+    height: 14px;
+    stroke: #ffffff;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ph-checklist__text {
+    font-size: {{ section.settings.item_font_size }}px;
+    color: var(--ph-item-clr);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* ──────────────────────────────
+     RIGHT: Arched Image
+  ────────────────────────────── */
+  .ph-image-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  /* Arch frame — mimics a panel/mirror arch */
+  .ph-arch {
+    position: relative;
+    width: 100%;
+    max-width: {{ section.settings.arch_max_width }}px;
+  }
+
+  /* Outer decorative arch border */
+  .ph-arch__frame {
+    position: relative;
+    border-radius: {{ section.settings.arch_radius }}px {{ section.settings.arch_radius }}px 0 0;
+    border: {{ section.settings.arch_border_width }}px solid var(--ph-arch-border);
+    overflow: hidden;
+    aspect-ratio: {{ section.settings.arch_aspect_ratio }};
+    background: #f7f5f0;
+  }
+
+  /* Inner inset — gives the double-line moulding feel */
+  .ph-arch__frame::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: calc({{ section.settings.arch_radius }}px - 8px) calc({{ section.settings.arch_radius }}px - 8px) 0 0;
+    border: 1px solid var(--ph-arch-border);
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.5;
+  }
+
+  .ph-arch__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  /* Placeholder when no image */
+  .ph-arch__placeholder {
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    background: #ece8df;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a09070;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+  }
+
+  /* Caption below arch */
+  .ph-caption {
+    font-size: 0.9rem;
+    color: var(--ph-caption-clr);
+    text-align: center;
+    margin: 0;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Responsive: Tablet ── */
+  @media screen and (max-width: 1024px) {
+    .ph-split {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+
+    /* On tablet/mobile stack: image goes below text */
+    .ph-image-col {
+      order: 2;
+    }
+
+    .ph-content {
+      order: 1;
+    }
+
+    .ph-arch {
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .ph-logo {
+      align-self: flex-start;
+    }
+  }
+
+  /* ── Responsive: Mobile ── */
+  @media screen and (max-width: 640px) {
+    .ph-container {
+      padding: 0 20px;
+    }
+
+    .ph-heading {
+      font-size: 2.4rem;
+    }
+
+    .ph-brackets {
+      inset: 8px;
+    }
+  }
+{% endstyle %}
+
+{% assign has_cards = false %}
+
+{% for block in section.blocks %}
+  {% if block.settings.card_title != blank or block.settings.card_desc != blank or block.settings.icon_image != blank %}
+    {% assign has_cards = true %}
+  {% endif %}
+{% endfor %}
+
+{% if request.design_mode
+  or section.settings.heading != blank
+  or section.settings.content != blank
+  or section.settings.arch_image != blank
+  or section.settings.image_caption != blank
+  or has_cards %}
+
+
+<section
+  class="ph-section"
+  id="ph-{{ section.id }}"
+  aria-labelledby="ph-heading-{{ section.id }}"
+>
+  {%- comment -%} Outer corner brackets — decorative only {%- endcomment -%}
+  {%- if section.settings.show_brackets -%}
+    <div class="ph-brackets" aria-hidden="true"><span></span></div>
+  {%- endif -%}
+
+  <div class="ph-container">
+    <div class="ph-split">
+
+      {%- comment -%} ── LEFT: Text Content ── {%- endcomment -%}
+      <div class="ph-content">
+
+        {%- comment -%} Optional logo top-right of text col {%- endcomment -%}
+        {%- if section.settings.show_logo and section.settings.logo_text != blank -%}
+          <span class="ph-logo">
+            {%- if section.settings.logo_image != blank -%}
+              <img
+                src="{{ section.settings.logo_image | image_url: width: 120 }}"
+                alt="{{ section.settings.logo_text | escape }}"
+                width="60"
+                loading="lazy"
+              >
+            {%- else -%}
+              {{ section.settings.logo_text | escape }}
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+
+        {%- comment -%} Main heading {%- endcomment -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="ph-heading" id="ph-heading-{{ section.id }}">
+            {{ section.settings.heading }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.content != blank -%}
+          <div class="ph-content" id="ph-content-{{ section.id }}">
+            {{ section.settings.content }}
+          </div>
+        {%- endif -%}
+        
+
+        {%- comment -%} Checklist items from blocks {%- endcomment -%}
+        {%- if section.blocks.size > 0 -%}
+          <ul class="ph-checklist" role="list">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'checklist_item' -%}
+                <li class="ph-checklist__item" {{ block.shopify_attributes }}>
+                  <span class="ph-check" aria-hidden="true">
+                    <svg viewBox="0 0 14 14">
+                      <polyline points="2 7 5.5 10.5 12 3.5"/>
+                    </svg>
+                  </span>
+                  <p class="ph-checklist__text">{{ block.settings.item_text | escape }}</p>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+      </div>
+
+      {%- comment -%} ── RIGHT: Arched Image ── {%- endcomment -%}
+      <div class="ph-image-col">
+
+        <div class="ph-arch">
+          <div class="ph-arch__frame">
+            {%- if section.settings.arch_image != blank -%}
+              <img
+                class="ph-arch__img"
+                src="{{ section.settings.arch_image | image_url: width: 900 }}"
+                alt="{{ section.settings.arch_image_alt | escape }}"
+                width="900"
+                loading="lazy"
+              >
+            {%- else -%}
+              <div class="ph-arch__placeholder">Add image</div>
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- comment -%} Image caption {%- endcomment -%}
+        {%- if section.settings.image_caption != blank -%}
+          <p class="ph-caption">{{ section.settings.image_caption | escape }}</p>
+        {%- endif -%}
+
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Perfect Harmony",
+  "tag": "section",
+  "class": "perfect-harmony-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The Perfect Harmony"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "Content",
+      "default": "<ol></ol>"
+    },
+    {
+      "type": "header",
+      "content": "Logo / Brand Mark"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_logo",
+      "label": "Show brand logo",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Logo text (if no image)",
+      "default": "Olitia 🌿"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image",
+      "label": "Logo image (optional)",
+      "info": "Upload your logo. If left empty, the logo text above will be used."
+    },
+    {
+      "type": "header",
+      "content": "Arch Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "arch_image",
+      "label": "Arch / product image"
+    },
+    {
+      "type": "text",
+      "id": "arch_image_alt",
+      "label": "Image alt text",
+      "default": "Olitia Mint Tea ingredients"
+    },
+    {
+      "type": "text",
+      "id": "image_caption",
+      "label": "Caption below image",
+      "default": "Olitia Mint Tea"
+    },
+    {
+      "type": "range",
+      "id": "arch_radius",
+      "label": "Arch top radius",
+      "min": 20,
+      "max": 400,
+      "step": 10,
+      "default": 200,
+      "unit": "px",
+      "info": "Controls the arch curve. High values = full arch. Low values = subtle rounded corners."
+    },
+    {
+      "type": "text",
+      "id": "arch_aspect_ratio",
+      "label": "Image aspect ratio",
+      "default": "3 / 4",
+      "info": "Format: width / height — e.g. 3 / 4 (portrait), 4 / 5, 1 / 1."
+    },
+    {
+      "type": "range",
+      "id": "arch_border_width",
+      "label": "Arch frame border width",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 5,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "arch_max_width",
+      "label": "Arch max-width",
+      "min": 240,
+      "max": 600,
+      "step": 10,
+      "default": 420,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Checklist"
+    },
+    {
+      "type": "range",
+      "id": "item_font_size",
+      "label": "Item font size",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "checklist_gap",
+      "label": "Gap between items",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Corner Brackets"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_brackets",
+      "label": "Show corner brackets",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Container max-width",
+      "min": 800,
+      "max": 1600,
+      "step": 40,
+      "default": 1240,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 80,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 80,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#1a1f12"
+    },
+    {
+      "type": "color",
+      "id": "check_color",
+      "label": "Checkmark circle color",
+      "default": "#b8973a"
+    },
+    {
+      "type": "color",
+      "id": "item_color",
+      "label": "Checklist item text color",
+      "default": "#1a1f12"
+    },
+    {
+      "type": "color",
+      "id": "caption_color",
+      "label": "Image caption color",
+      "default": "#6b6b5e"
+    },
+    {
+      "type": "color",
+      "id": "bracket_color",
+      "label": "Corner bracket color",
+      "default": "#c9b87a"
+    },
+    {
+      "type": "color",
+      "id": "arch_border_color",
+      "label": "Arch frame border color",
+      "default": "#d4cbb8"
+    },
+    {
+      "type": "color",
+      "id": "logo_color",
+      "label": "Logo text color",
+      "default": "#2b3a1e"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "checklist_item",
+      "name": "Checklist Item",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "text",
+          "id": "item_text",
+          "label": "Item text",
+          "default": "New checklist item"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Perfect Harmony",
+      "blocks": [
+        {
+          "type": "checklist_item",
+          "settings": { "item_text": "Smooth and mild" }
+        },
+        {
+          "type": "checklist_item",
+          "settings": { "item_text": "Naturally tea flavored" }
+        },
+        {
+          "type": "checklist_item",
+          "settings": { "item_text": "Suitable for daily use" }
+        },
+        {
+          "type": "checklist_item",
+          "settings": { "item_text": "Crafted as tea produced in India" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

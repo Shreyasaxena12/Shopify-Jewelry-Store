@@ -1,0 +1,284 @@
+{% assign sid = section.id %}
+
+{% style %}
+#circle-features-{{ sid }} {
+  background-color: {{ section.settings.bg_color }};
+  {% if section.settings.bg_image %}
+    background-image: url({{ section.settings.bg_image | image_url: width: 2000 }});
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  {% endif %}
+  padding: {{ section.settings.pad_top }}px 20px {{ section.settings.pad_bottom }}px;
+  text-align: center;
+}
+
+#circle-features-{{ sid }} .container {
+  max-width: {{ section.settings.container_width }}px;
+  margin: auto;
+}
+
+#circle-features-{{ sid }} h2 {
+  font-size: {{ section.settings.heading_size }}px;
+  color: {{ section.settings.heading_color }};
+  margin-bottom: 0;
+}
+
+#circle-features-{{ sid }} .desc {
+  font-size: {{ section.settings.desc_size }}px;
+  color: {{ section.settings.desc_color }};
+  max-width: 863px;
+  margin: 0 auto 68px;
+  line-height: 36px;
+}
+
+.circle {
+  position: relative;
+  width: 614px;
+  height: 614px;
+  margin: auto;
+}
+
+.circle-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed #505745;
+  border-radius: 50%;
+}
+
+.center-img {
+  position: absolute;
+  inset: 50%;
+  transform: translate(-50%, -50%);
+  width: 555px;
+  height: 555px;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.center-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feature {
+    position: absolute;
+    width: auto;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    column-gap: 20px;
+}
+.feature.f1, .feature.f3, .feature.f5 {
+    flex-direction: row-reverse;
+}
+.feature.f1 .feature-text, .feature.f3 .feature-text, .feature.f5 .feature-text {
+    text-align: right;
+}
+.feature.f2 .feature-text, .feature.f4 .feature-text, .feature.f6 .feature-text {
+    width: 270px;
+    text-align: left;
+}
+.feature-icon img {
+  width: {{ section.settings.feature_icon_size }}px;
+  margin-bottom: 8px;
+}
+
+.feature-text h4 {
+  font-size: {{ section.settings.feature_heading_size }}px;
+  color: {{ section.settings.feature_heading_color }};
+  margin-bottom: 0;
+}
+
+.feature-text p {
+  font-size: {{ section.settings.feature_text_size }}px;
+  color: {{ section.settings.feature_text_color }};
+  margin: 0;
+  line-height:normal;
+}
+
+.f1 {
+    top: 9%;
+    left: 3%;
+}
+.f2 {
+    top: 9%;
+    left: 102%;
+}
+.f3 {
+    top: 50%;
+    left: -20%;
+}
+.f4 {
+    top: 50%;
+    left: 124%;
+}
+.f5 {
+    top: 91%;
+    left: 6%;
+}
+.f6 {
+    top: 91%;
+    left: 102%;
+}
+{% endstyle %}
+
+<section id="circle-features-{{ sid }}" class="{{ section.settings.custom_class }}">
+  <div class="container">
+
+    <h2>{{ section.settings.heading }} <span>{{ section.settings.highlight }}</span></h2>
+    <div class="desc">{{ section.settings.description }}</div>
+
+    <div class="circle">
+      <div class="circle-ring"></div>
+
+      <div class="center-img">
+        {% if section.settings.center_image %}
+          <img src="{{ section.settings.center_image | image_url: width: 600 }}">
+        {% endif %}
+      </div>
+
+      {% if section.settings.f1_show %}
+      <div class="feature f1">
+        {% if section.settings.f1_icon %}
+          <div class="feature-icon"><img src="{{ section.settings.f1_icon | image_url: width: 100 }}"></div>
+        {% endif %}
+        <div class="feature-text">
+          <h4>{{ section.settings.f1_title }}</h4>
+          <p>{{ section.settings.f1_text }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if section.settings.f2_show %}
+      <div class="feature f2">
+        {% if section.settings.f2_icon %}
+          <div class="feature-icon"><img src="{{ section.settings.f2_icon | image_url: width: 100 }}"></div>
+        {% endif %}
+        <div class="feature-text">
+          <h4>{{ section.settings.f2_title }}</h4>
+          <p>{{ section.settings.f2_text }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if section.settings.f3_show %}
+      <div class="feature f3">
+        {% if section.settings.f3_icon %}
+          <div class="feature-icon"><img src="{{ section.settings.f3_icon | image_url: width: 100 }}"></div>
+        {% endif %}
+        <div class="feature-text">
+          <h4>{{ section.settings.f3_title }}</h4>
+          <p>{{ section.settings.f3_text }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if section.settings.f4_show %}
+      <div class="feature f4">
+        {% if section.settings.f4_icon %}
+          <div class="feature-icon"><img src="{{ section.settings.f4_icon | image_url: width: 100 }}"></div>
+        {% endif %}
+        <div class="feature-text">
+          <h4>{{ section.settings.f4_title }}</h4>
+          <p>{{ section.settings.f4_text }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if section.settings.f5_show %}
+      <div class="feature f5">
+        {% if section.settings.f5_icon %}
+          <div class="feature-icon"><img src="{{ section.settings.f5_icon | image_url: width: 100 }}"></div>
+        {% endif %}
+        <div class="feature-text">
+          <h4>{{ section.settings.f5_title }}</h4>
+          <p>{{ section.settings.f5_text }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if section.settings.f6_show %}
+      <div class="feature f6">
+        {% if section.settings.f6_icon %}
+          <div class="feature-icon"><img src="{{ section.settings.f6_icon | image_url: width: 100 }}"></div>
+        {% endif %}
+        <div class="feature-text">
+          <h4>{{ section.settings.f6_title }}</h4>
+          <p>{{ section.settings.f6_text }}</p>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Circular Image Features",
+  "settings": [
+    { "type": "image_picker", "id": "bg_image", "label": "Background image" },
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#f7f6f2" },
+
+    { "type": "range", "id": "pad_top", "label": "Padding top", "min": 40, "max": 160, "step": 10, "default": 100 },
+    { "type": "range", "id": "pad_bottom", "label": "Padding bottom", "min": 40, "max": 160, "step": 10, "default": 100 },
+
+    { "type": "range", "id": "container_width", "label": "Container width", "min": 900, "max": 1400, "step": 50, "default": 1200 },
+
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "text", "id": "highlight", "label": "Highlighted text" },
+    { "type": "color", "id": "heading_color", "label": "Heading color" },
+    { "type": "range", "id": "heading_size", "label": "Heading font size", "min": 20, "max": 60, "step": 2, "default": 40 },
+
+    { "type": "textarea", "id": "description", "label": "Description" },
+    { "type": "color", "id": "desc_color", "label": "Description color" },
+    { "type": "range", "id": "desc_size", "label": "Description font size", "min": 12, "max": 20, "step": 1, "default": 16 },
+
+    { "type": "range", "id": "feature_icon_size", "label": "Feature icon size", "min": 16, "max": 80, "step": 2, "default": 34 },
+    { "type": "range", "id": "feature_heading_size", "label": "Feature heading size", "min": 12, "max": 28, "step": 1, "default": 16 },
+    { "type": "color", "id": "feature_heading_color", "label": "Feature Heading color" },
+    { "type": "range", "id": "feature_text_size", "label": "Feature text size", "min": 10, "max": 20, "step": 1, "default": 14 },
+    { "type": "color", "id": "feature_text_color", "label": "Feature text color" },
+
+    { "type": "image_picker", "id": "center_image", "label": "Center image" },
+
+    { "type": "checkbox", "id": "f1_show", "label": "Show feature 1", "default": true },
+    { "type": "image_picker", "id": "f1_icon", "label": "Feature 1 icon" },
+    { "type": "text", "id": "f1_title", "label": "Feature 1 title" },
+    { "type": "textarea", "id": "f1_text", "label": "Feature 1 text" },
+
+    { "type": "checkbox", "id": "f2_show", "label": "Show feature 2", "default": true },
+    { "type": "image_picker", "id": "f2_icon", "label": "Feature 2 icon" },
+    { "type": "text", "id": "f2_title", "label": "Feature 2 title" },
+    { "type": "textarea", "id": "f2_text", "label": "Feature 2 text" },
+
+    { "type": "checkbox", "id": "f3_show", "label": "Show feature 3", "default": true },
+    { "type": "image_picker", "id": "f3_icon", "label": "Feature 3 icon" },
+    { "type": "text", "id": "f3_title", "label": "Feature 3 title" },
+    { "type": "textarea", "id": "f3_text", "label": "Feature 3 text" },
+
+    { "type": "checkbox", "id": "f4_show", "label": "Show feature 4", "default": true },
+    { "type": "image_picker", "id": "f4_icon", "label": "Feature 4 icon" },
+    { "type": "text", "id": "f4_title", "label": "Feature 4 title" },
+    { "type": "textarea", "id": "f4_text", "label": "Feature 4 text" },
+
+    { "type": "checkbox", "id": "f5_show", "label": "Show feature 5", "default": true },
+    { "type": "image_picker", "id": "f5_icon", "label": "Feature 5 icon" },
+    { "type": "text", "id": "f5_title", "label": "Feature 5 title" },
+    { "type": "textarea", "id": "f5_text", "label": "Feature 5 text" },
+
+    { "type": "checkbox", "id": "f6_show", "label": "Show feature 6", "default": true },
+    { "type": "image_picker", "id": "f6_icon", "label": "Feature 6 icon" },
+    { "type": "text", "id": "f6_title", "label": "Feature 6 title" },
+    { "type": "textarea", "id": "f6_text", "label": "Feature 6 text" },
+
+    { "type": "text", "id": "custom_class", "label": "Custom CSS class" }
+  ],
+  "presets": [
+    { "name": "Circular Image Features" }
+  ]
+}
+{% endschema %}

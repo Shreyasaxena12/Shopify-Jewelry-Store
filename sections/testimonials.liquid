@@ -1,0 +1,218 @@
+{% assign sid = section.id %}
+
+<style>
+#testimonial-{{ sid }} {
+  position: relative;
+  background-color: {{ section.settings.bg_color }};
+  {% if section.settings.bg_image %}
+    background-image: url({{ section.settings.bg_image | image_url: width: 2000 }});
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  {% endif %}
+  padding: {{ section.settings.pad_top }}px 0 {{ section.settings.pad_bottom }}px;
+  text-align: center;
+  overflow: hidden;
+}
+
+{% comment %} #testimonial-{{ sid }}::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,{{ section.settings.overlay_opacity | divided_by: 100.0 }});
+} {% endcomment %}
+
+#testimonial-{{ sid }} .container {
+  position: relative;
+  max-width: {{ section.settings.container_width }}px;
+  margin: auto;
+}
+
+#testimonial-{{ sid }} h2 {
+  font-size: {{ section.settings.heading_size }}px;
+  color: {{ section.settings.heading_color }};
+  margin-bottom: 10px;
+  line-height: 70px;
+}
+
+#testimonial-{{ sid }} h2 span {
+  font-style: italic;
+  font-family: EB Garamond, serif;
+}
+
+#testimonial-{{ sid }} .desc {
+  font-size: {{ section.settings.desc_size }}px;
+  color: {{ section.settings.desc_color }};
+  max-width: 865px;
+  margin: 0 auto 50px;
+}
+.author {
+    font-size: 22px;
+}
+/* SLICK */
+.testimonial-slider {
+  position: relative;
+}
+
+.testimonial-card {
+  padding: 37px 90px 50px;
+  margin: 0 42px;
+  border-radius: 60px;
+  border: 1px solid #AE9A60;
+  {% comment %} background: linear-gradient(
+    135deg,
+    rgba(255,255,255,0.06),
+    rgba(255,255,255,0.02)
+  );
+  backdrop-filter: blur(6px); {% endcomment %}
+  color: #fff;
+}
+
+.stars {
+  margin-bottom: 14px;
+}
+
+.stars span {
+  color: {{ section.settings.star_color }};
+  font-size: 32px;
+}
+
+.testimonial-text {
+    font-size: {{ section.settings.text_size }}px;
+    line-height: 1.7;
+    margin-bottom: 26px;
+    text-transform: uppercase;
+    font-weight: 300;
+}
+.slick-initialized .slick-slide {
+    opacity: 0.5;
+}
+.slick-initialized .slick-slide.slick-current.slick-active {
+    opacity: 1;
+}
+.author {
+  color: {{ section.settings.author_color }};
+  font-weight: 600;
+}
+
+/* Slick dots */
+#testimonial-{{ sid }} .slick-dots li button:before {
+  color: {{ section.settings.star_color }};
+}
+</style>
+
+<section id="testimonial-{{ sid }}"  class="{{ section.settings.custom_class }}">
+    <h2>{{ section.settings.heading }} <span>{{ section.settings.highlight }}</span></h2>
+    <div class="desc">{{ section.settings.description }}</div>
+
+    <div class="testimonial-slider" id="slider-{{ sid }}">
+      {% for block in section.blocks %}
+        <div class="testimonial-card" {{ block.shopify_attributes }}>
+          <div class="stars">
+            {% for i in (1..block.settings.rating) %}
+              <span>★</span>
+            {% endfor %}
+          </div>
+
+          <div class="testimonial-text">
+            {{ block.settings.text }}
+          </div>
+
+          <div class="author">
+            {{ block.settings.author }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+</section>
+
+<!-- Slick CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
+
+<!-- Slick JS -->
+<script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js" defer></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var $slider = $('#slider-{{ sid }}');
+
+  if ($slider.length && !$slider.hasClass('slick-initialized')) {
+    $slider.slick({
+  autoplay: true,
+  autoplaySpeed: 5000,
+   speed: 1000,
+  centerMode: true,
+  arrows: false,
+  centerPadding: '350px',
+  slidesToShow: 1,
+  responsive: [
+    {
+      breakpoint: 1600,
+      settings: {
+        arrows: false,
+        centerMode: true,
+        centerPadding: '200px',
+        slidesToShow: 1
+      }
+    },
+    {
+      breakpoint: 768,
+      settings: {
+        arrows: false,
+        centerPadding: '0px',
+        slidesToShow: 1,
+        slidesToScroll: 1
+      }
+    }
+  ]
+});
+  }
+});
+</script>
+
+{% schema %}
+{
+  "name": "Testimonial Slider",
+  "settings": [
+    { "type": "image_picker", "id": "bg_image", "label": "Background image" },
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#0f2a1d" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 80, "step": 5, "default": 35 },
+
+    { "type": "range", "id": "pad_top", "label": "Padding top", "min": 60, "max": 200, "step": 10, "default": 140 },
+    { "type": "range", "id": "pad_bottom", "label": "Padding bottom", "min": 60, "max": 200, "step": 10, "default": 140 },
+
+    { "type": "range", "id": "container_width", "label": "Container width", "min": 900, "max": 1500, "step": 50, "default": 1200 },
+
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Happy life with" },
+    { "type": "text", "id": "highlight", "label": "Highlighted text", "default": "OLITIA" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 28, "max": 60, "step": 2, "default": 44 },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#ffffff" },
+
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Every cup delivers a gentle, nourishing experience designed to help you unwind." },
+    { "type": "range", "id": "desc_size", "label": "Description size", "min": 14, "max": 20, "step": 1, "default": 16 },
+    { "type": "color", "id": "desc_color", "label": "Description color", "default": "#d8e4dc" },
+
+    { "type": "range", "id": "text_size", "label": "Testimonial text size", "min": 14, "max": 22, "step": 1, "default": 16 },
+    { "type": "color", "id": "star_color", "label": "Star color", "default": "#6fb89f" },
+    { "type": "color", "id": "author_color", "label": "Author color", "default": "#c9b37e" },
+
+    { "type": "range", "id": "autoplay_speed", "label": "Autoplay speed (ms)", "min": 2000, "max": 8000, "step": 500, "default": 4000 },
+
+    { "type": "text", "id": "custom_class", "label": "Custom CSS class" }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        { "type": "textarea", "id": "text", "label": "Testimonial text" },
+        { "type": "text", "id": "author", "label": "Author name" },
+        { "type": "range", "id": "rating", "label": "Star rating", "min": 1, "max": 5, "step": 1, "default": 5 }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Testimonials Slider" }
+  ]
+}
+{% endschema %}
